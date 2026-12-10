@@ -1,0 +1,106 @@
+---
+import {
+  BRIEFING_EDITION,
+  COMBO_STRATEGIES,
+  HANDBOOK_ARTICLES,
+  INDEX_RANK_METRICS,
+  LEDGER_ISSUERS,
+  MATCHUP_PAIRS,
+} from '../briefing/ledger-index';
+---
+
+<footer data-brief="footer">
+  <div data-brief="shell">
+    <div data-brief="footer-grid">
+      <!-- 列 1：全部 15 家机场评测档案（前 8 家） -->
+      <div data-brief="footer-col">
+        <h3 data-brief="footer-heading">2027 热门机构研报档案</h3>
+        <ul data-brief="footer-list">
+          {LEDGER_ISSUERS.slice(0, 8).map((item) => (
+            <li>
+              <a href={`/brief/${item.issuerCode}`} data-brief="footer-link">
+                {item.entityTitle} ({item.ratingTier} · ¥{item.starterMonthlyRmb}/月)
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- 列 2：其余 7 家机构档案 + 主备双线组合 -->
+      <div data-brief="footer-col">
+        <h3 data-brief="footer-heading">更多机构与主备双线</h3>
+        <ul data-brief="footer-list">
+          {LEDGER_ISSUERS.slice(8).map((item) => (
+            <li>
+              <a href={`/brief/${item.issuerCode}`} data-brief="footer-link">
+                {item.entityTitle} ({item.infraLink})
+              </a>
+            </li>
+          ))}
+          {COMBO_STRATEGIES.map((combo) => (
+            <li>
+              <a href={`/combo/${combo.strategySlug}`} data-brief="footer-link">
+                {combo.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- 列 3：专项成本与稳健度指数榜 -->
+      <div data-brief="footer-col">
+        <h3 data-brief="footer-heading">专项成本指数榜</h3>
+        <ul data-brief="footer-list">
+          {INDEX_RANK_METRICS.map((metric) => (
+            <li>
+              <a href={`/index-rank/${metric.metricSlug}`} data-brief="footer-link">
+                {metric.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- 列 4：热门双边对比研报 -->
+      <div data-brief="footer-col">
+        <h3 data-brief="footer-heading">热门双边对比研报</h3>
+        <ul data-brief="footer-list">
+          {MATCHUP_PAIRS.map((pair) => (
+            <li>
+              <a href={`/matchup/${pair.pairSlug}`} data-brief="footer-link">
+                {pair.headline}
+              </a>
+            </li>
+          ))}
+          <li><a href="/#ledger-board" data-brief="footer-link">全库 15 家资费总账单</a></li>
+          <li><a href="/#calculator" data-brief="footer-link">预算与流量互动精算器</a></li>
+          <li><a href="/about" data-brief="footer-link">关于我们与精算方法论</a></li>
+          <li><a href="/changelog" data-brief="footer-link">资费与优惠码核验日志</a></li>
+        </ul>
+      </div>
+
+      <!-- 列 5：6 大操作系统客户端配置教程 -->
+      <div data-brief="footer-col">
+        <h3 data-brief="footer-heading">全操作系统配置教程</h3>
+        <ul data-brief="footer-list">
+          {HANDBOOK_ARTICLES.map((doc) => (
+            <li>
+              <a href={`/handbook/${doc.slug}`} data-brief="footer-link">
+                [{doc.osLabel}] {doc.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div data-brief="footer-bottom">
+      <p data-ui="numeric">
+        {BRIEFING_EDITION.siteName} · {BRIEFING_EDITION.volume} · 基准校准 {BRIEFING_EDITION.calibratedAt} · 纳管 {BRIEFING_EDITION.issuerCount} 家机构 / {BRIEFING_EDITION.tariffCount} 档资费
+      </p>
+      <p data-ui="muted">
+        声明：本站所有资费、8 折优惠码与边际成本基于 2026-12-07 公开核验精算，外链采用 302 跳转，请以各服务商官网实时公示为准。
+      </p>
+    </div>
+  </div>
+</footer>

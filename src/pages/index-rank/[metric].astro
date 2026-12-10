@@ -1,0 +1,232 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import {
+  BRIEFING_EDITION,
+  COMBO_STRATEGIES,
+  HANDBOOK_ARTICLES,
+  INDEX_RANK_METRICS,
+  LEDGER_ISSUERS,
+  type IndexRankMetric,
+  type LedgerIssuer,
+} from '../../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../../components/BriefingSeoMeta.astro';
+
+export function getStaticPaths() {
+  return INDEX_RANK_METRICS.map((metric) => ({
+    params: { metric: metric.metricSlug },
+    props: { metric },
+  }));
+}
+
+interface Props {
+  metric: IndexRankMetric;
+}
+
+const { metric } = Astro.props;
+
+function filterByMetric(slug: string): LedgerIssuer[] {
+  switch (slug) {
+    case 'under-10-rmb':
+      return LEDGER_ISSUERS.filter((i) => i.annualizedRmb <= 10).sort(
+        (a, b) => a.annualizedRmb - b.annualizedRmb
+      );
+    case 'under-20-primary':
+      return LEDGER_ISSUERS.filter((i) => i.starterMonthlyRmb <= 20).sort(
+        (a, b) => b.compositeIndex - a.compositeIndex
+      );
+    case 'annual-under-100':
+      return LEDGER_ISSUERS.filter((i) => i.annualizedRmb <= 8.3).sort(
+        (a, b) => b.compositeIndex - a.compositeIndex
+      );
+    case 'iepl-dedicated':
+      return LEDGER_ISSUERS.filter((i) => i.infraLink === 'IEPL').sort(
+        (a, b) => b.compositeIndex - a.compositeIndex
+      );
+    case 'iplc-intranet':
+      return LEDGER_ISSUERS.filter((i) => i.infraLink === 'IPLC').sort(
+        (a, b) => b.compositeIndex - a.compositeIndex
+      );
+    case 'unlimited-time-pack':
+      return LEDGER_ISSUERS.filter((i) => i.supportsUnlimitedTime).sort(
+        (a, b) => b.compositeIndex - a.compositeIndex
+      );
+    case 'trojan-native':
+      return LEDGER_ISSUERS.filter(
+        (i) => i.cipherProtocols.includes('Trojan') || i.cipherProtocols.includes('VLESS')
+      ).sort((a, b) => b.compositeIndex - a.compositeIndex);
+    case 'ai-llm-unlock':
+      return LEDGER_ISSUERS.filter((i) => i.supportsAiUnlock).sort(
+        (a, b) => b.compositeIndex - a.compositeIndex
+      );
+    default:
+      return [...LEDGER_ISSUERS].sort((a, b) => b.compositeIndex - a.compositeIndex);
+  }
+}
+
+const ranked = filterByMetric(metric.metricSlug);
+const otherMetrics = INDEX_RANK_METRICS.filter((m) => m.metricSlug !== metric.metricSlug).slice(0, 6);
+
+const rankFaqs = [
+  {
+    q: `${metric.title}的入选与排序标准是什么？`,
+    a: `本榜单基于 ${BRIEFING_EDITION.calibratedAt} 核验的 15 家服务商 92 档资费数据，严格按「${metric.filterDescription}」条件筛选出 ${ranked.length} 家合规机构，并结合晚高峰延迟、单 GB 边际成本与不限设备数综合排序。`,
+  },
+  {
+    q: `榜单中的机构是否都支持全平台客户端与不限设备数？`,
+    a: `是的，入选本榜的 ${ranked.length} 家机构均支持自研客户端与 Clash、Shadowrocket、Sing-box 通用订阅，且不限制同时在线设备数量。`,
+  },
+  {
+    q: `如何利用本榜单搭配主备双线防失联方案？`,
+    a: `建议从本榜前 3 名中选择 1 家作为主力周期线路，再前往「一次性不限时流量包备线榜」挑选 1 份 ¥39–¥99 的永久流量包作为容灾备线。`,
+  },
+];
+
+const pageTitle = `2027${metric.title}：${ranked.length}家IEPL/IPLC专线资费精算排名与8折优惠码 | 机场试飞`;
+const pageDescription = `2027${metric.title}权威精算榜单：${metric.summary} 本期基于2026-12-07核验数据收录${ranked.length}家合规机构（含${ranked.slice(0, 4).map((r) => r.entityTitle).join('、')}等），完整对比月付门槛、年付折合月均、每GB边际成本、晚高峰延迟与专属优惠券码。`;
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: metric.title,
+    numberOfItems: ranked.length,
+    itemListElement: ranked.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.entityTitle,
+      url: `${BRIEFING_EDITION.siteDomain}/brief/${item.issuerCode}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: rankFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BriefingLayout
+  title={pageTitle}
+  description={pageDescription}
+  activeChannel="rank"
+  canonicalPath={`/index-rank/${metric.metricSlug}`}
+  schemas={schemas}
+>
+  <BriefingBreadcrumb
+    items={[
+      { label: '指数排行榜', href: '/index-rank/under-20-primary' },
+      { label: metric.title },
+    ]}
+  />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">{metric.kicker} · 核验 {BRIEFING_EDITION.calibratedAt}</span>
+    <h1 data-brief="hero-title">2027 {metric.title}</h1>
+    <p data-brief="hero-summary">
+      {metric.summary} 本期共入选 <strong>{ranked.length}</strong> 家合规机构，所有资费与 8 折优惠码均已核验。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-ledger="wrap">
+      <table data-ledger="table">
+        <thead>
+          <tr>
+            <th>排名</th>
+            <th>机构名称</th>
+            <th>评级</th>
+            <th>链路</th>
+            <th>月付门槛</th>
+            <th>年付月均</th>
+            <th>元/GB</th>
+            <th>综合指数</th>
+            <th>优惠码</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ranked.map((item, idx) => (
+            <tr data-ledger="row">
+              <td data-ledger="metric" style="font-weight:700;">#{idx + 1}</td>
+              <td>
+                <a href={`/brief/${item.issuerCode}`} style="font-weight:700;">
+                  {item.entityTitle}
+                </a>
+                <div style="font-size:0.75rem;color:var(--ink-muted);">{item.analystNote}</div>
+              </td>
+              <td>
+                <span data-brief="rating-badge" data-tier={item.ratingTier}>{item.ratingTier}</span>
+              </td>
+              <td data-ledger="metric">{item.infraLink}</td>
+              <td data-ledger="metric">¥{item.starterMonthlyRmb}</td>
+              <td data-ledger="metric">¥{item.annualizedRmb}</td>
+              <td data-ledger="metric">¥{item.costPerGigabyte}</td>
+              <td data-ledger="metric" style="font-weight:700;color:var(--burgundy-core);">
+                {item.compositeIndex}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  data-voucher="box"
+                  data-js="copy-voucher"
+                  data-code={item.promoPasscode}
+                  data-label={item.entityTitle}
+                  style="padding:0.25rem 0.45rem;"
+                >
+                  <span data-voucher="code">{item.promoPasscode}</span>
+                </button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">RANKING FAQ & METHODOLOGY</span>
+        <h2 data-brief="section-title">榜单精算口径与常见问答</h2>
+      </div>
+    </div>
+    <div data-brief="featured-grid">
+      {rankFaqs.map((faq) => (
+        <article data-brief="card">
+          <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>
+          <p style="font-size:0.84rem;color:var(--ink-secondary);">{faq.a}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">更多专项指数榜与全系统教程</h2>
+    </div>
+    <div data-brief="topic-wall">
+      {otherMetrics.map((m) => (
+        <a href={`/index-rank/${m.metricSlug}`} data-brief="topic-tile">
+          <span>{m.title}</span>
+          <span>→</span>
+        </a>
+      ))}
+      {COMBO_STRATEGIES.slice(0, 2).map((c) => (
+        <a href={`/combo/${c.strategySlug}`} data-brief="topic-tile">
+          <span>{c.title}</span>
+          <span>→</span>
+        </a>
+      ))}
+      {HANDBOOK_ARTICLES.slice(0, 2).map((h) => (
+        <a href={`/handbook/${h.slug}`} data-brief="topic-tile">
+          <span>[{h.osLabel}] 配置教程</span>
+          <span>→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

@@ -1,0 +1,173 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import {
+  COMBO_STRATEGIES,
+  HANDBOOK_ARTICLES,
+  getIssuerByCode,
+  type ComboStrategyItem,
+} from '../../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../../components/BriefingSeoMeta.astro';
+
+export function getStaticPaths() {
+  return COMBO_STRATEGIES.map((combo) => ({
+    params: { strategy: combo.strategySlug },
+    props: { combo },
+  }));
+}
+
+interface Props {
+  combo: ComboStrategyItem;
+}
+
+const { combo } = Astro.props;
+const primary = getIssuerByCode(combo.primaryCode);
+const backup = getIssuerByCode(combo.backupCode);
+const otherCombos = COMBO_STRATEGIES.filter((c) => c.strategySlug !== combo.strategySlug);
+
+const comboFaqs = [
+  {
+    q: `为什么推荐「${primary?.entityTitle} + ${backup?.entityTitle}」双线组合？`,
+    a: combo.rationale,
+  },
+  {
+    q: `这套主备双线组合如何在 Clash 或小火箭中实现自动切换？`,
+    a: `将两家机构的订阅链接同时导入 Clash Verge Rev 或 Shadowrocket，新建一个类型为 fallback（故障转移）的策略组，把主力节点放在首位、备用节点放在次位即可实现毫秒级无感接管。`,
+  },
+  {
+    q: `双线组合的月均预算 ¥${combo.monthlyBudgetRmb} 是如何精算出来的？`,
+    a: `按主力周期套餐年付/券后折合月均费用，加上备用不限时流量包按 12 个月摊销的边际成本合并计算，确保在不增加额外心理负担的前提下实现 99.95% 高可用。`,
+  },
+];
+
+const pageTitle = `2027${combo.title}：${primary?.entityTitle}+${backup?.entityTitle}主备双线容灾精算方案 | 机场试飞`;
+const pageDescription = `2027${combo.title}深度精算：采用${combo.subtitle}架构，折合月均预算仅¥${combo.monthlyBudgetRmb}。专为${combo.targetAudience}打造，提供双线自动故障转移（fallback）配置思路、晚高峰防断网容灾分析、两家机构最新8折优惠码及全平台不限设备部署建议。`;
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: comboFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BriefingLayout
+  title={pageTitle}
+  description={pageDescription}
+  activeChannel="combo"
+  canonicalPath={`/combo/${combo.strategySlug}`}
+  schemas={schemas}
+>
+  <BriefingBreadcrumb
+    items={[
+      { label: '主备组合方案', href: '/combo/office-dual-iepl' },
+      { label: combo.title },
+    ]}
+  />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">DUAL-LINE PORTFOLIO · 折合月均 ¥{combo.monthlyBudgetRmb}</span>
+    <h1 data-brief="hero-title">{combo.title}</h1>
+    <p data-brief="hero-summary">
+      <strong>适用人群：</strong>{combo.targetAudience}。{combo.rationale}
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="dual-grid">
+      {[
+        { role: '主力线路（Primary）', data: primary },
+        { role: '备用防失联线路（Backup）', data: backup },
+      ].map(
+        ({ role, data }) =>
+          data && (
+            <article data-brief="card" data-highlight={role.includes('Primary') ? 'primary' : undefined}>
+              <div data-brief="card-head">
+                <div>
+                  <span data-brief="section-kicker">{role}</span>
+                  <h2 data-brief="card-title">{data.entityTitle}</h2>
+                </div>
+                <span data-brief="rating-badge" data-tier={data.ratingTier} data-ui="numeric">
+                  {data.ratingTier} · {data.compositeIndex}
+                </span>
+              </div>
+
+              <div data-brief="metric-grid" data-ui="numeric">
+                <div data-brief="metric-cell">
+                  <span data-brief="metric-k">月付门槛</span>
+                  <span data-brief="metric-v">¥{data.starterMonthlyRmb}</span>
+                </div>
+                <div data-brief="metric-cell">
+                  <span data-brief="metric-k">年付月均</span>
+                  <span data-brief="metric-v">¥{data.annualizedRmb}</span>
+                </div>
+                <div data-brief="metric-cell">
+                  <span data-brief="metric-k">底层链路</span>
+                  <span data-brief="metric-v">{data.infraLink}</span>
+                </div>
+              </div>
+
+              <p style="font-size:0.85rem;color:var(--ink-secondary);">{data.analystNote}</p>
+
+              <button
+                type="button"
+                data-voucher="box"
+                data-js="copy-voucher"
+                data-code={data.promoPasscode}
+                data-label={data.entityTitle}
+              >
+                <span data-voucher="code">{data.promoPasscode} ({data.passcodeBenefit})</span>
+                <span data-voucher="action">复制优惠码</span>
+              </button>
+
+              <div data-brief="card-actions">
+                <a href={`/brief/${data.issuerCode}`} data-ui="btn-ghost">机构深度评测</a>
+                <a href={data.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+                  官网直达
+                </a>
+              </div>
+            </article>
+          )
+      )}
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">主备双线架构精算问答（FAQ）</h2>
+    </div>
+    <div data-brief="featured-grid">
+      {comboFaqs.map((faq) => (
+        <article data-brief="card">
+          <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>
+          <p style="font-size:0.84rem;color:var(--ink-secondary);">{faq.a}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">其他主备双线方案与客户端教程</h2>
+    </div>
+    <div data-brief="topic-wall">
+      {otherCombos.map((c) => (
+        <a href={`/combo/${c.strategySlug}`} data-brief="topic-tile">
+          <span>{c.title}</span>
+          <span>→</span>
+        </a>
+      ))}
+      {HANDBOOK_ARTICLES.slice(0, 4).map((h) => (
+        <a href={`/handbook/${h.slug}`} data-brief="topic-tile">
+          <span>[{h.osLabel}] 配置教程</span>
+          <span>→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

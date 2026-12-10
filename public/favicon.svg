@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" rx="8" fill="#7F1D1D" />
+  <rect x="5" y="5" width="54" height="54" rx="5" fill="none" stroke="#FAF8F5" stroke-width="2" stroke-opacity="0.7" />
+  <text x="32" y="42" text-anchor="middle" font-family="Georgia, 'Noto Serif SC', serif" font-weight="700" font-size="30" fill="#FAF8F5">试</text>
+</svg>

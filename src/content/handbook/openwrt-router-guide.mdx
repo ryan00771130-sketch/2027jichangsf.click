@@ -1,0 +1,59 @@
+---
+title: OpenWrt 软路由 OpenClash / PassWall 全家多设备透明代理部署教程
+category: 软路由教程
+readMinutes: 9
+summary: 2027年OpenWrt软路由OpenClash与PassWall全家透明代理完整指南：含官方开源插件下载、Fake-IP防DNS污染、主备双线容灾、游戏主机加速及6大排障FAQ。
+updatedAt: "2026-12-07"
+---
+
+import BriefingPickCard from '../../components/BriefingPickCard.astro';
+
+## 一、为什么选择 OpenWrt 软路由实现全家透明代理？
+
+当家中拥有智能电视（Apple TV / 索尼安卓电视）、游戏主机（PS5 / Switch / Xbox）以及多台手机电脑时，逐台安装代理软件既繁琐又无法覆盖不支持代理的硬件。在 OpenWrt 软路由上部署透明代理后，所有接入家庭 Wi-Fi 的设备**无需安装任何客户端**，即可自动享受国内外精准分流与 4K 流媒体加速。
+
+- **OpenClash 官方项目**：[vernesong/OpenClash (GitHub)](https://github.com/vernesong/OpenClash/releases)
+- **PassWall 官方项目**：[xiaorouji/openwrt-passwall (GitHub)](https://github.com/xiaorouji/openwrt-passwall/releases)
+
+## 二、软路由专线选型建议（不限设备数 + 1x 倍率）
+
+软路由汇聚全家并发连接，务必选择明确承诺「不限制设备数」与「全节点 1x 倍率」的专线机构，推荐 **云界线** 或 **神行加速** 搭配不限时备线包：
+
+<BriefingPickCard
+  issuerCode="yunjiexian"
+  note="IEPL 专线不限设备数，提供 ¥96/年特惠版及 50G–500G 四档永久不限时包，8 折券 yjx888，非常适合软路由常驻。"
+/>
+
+## 三、OpenClash 核心配置与 Fake-IP DNS 防污染
+
+1. 进入 OpenWrt 后台「服务 → OpenClash → 配置订阅」，点击「添加」，填入服务商提供的 Clash 订阅链接并勾选「自动更新」。
+2. 在「插件设置 → 模式设置」中选择 **「Fake-IP（增强）模式」**，路由模式选择「Rule（规则）」。Fake-IP 模式能够彻底消除本地宽带 DNS 污染，显著加快网页首屏打开速度。
+3. 在「DNS 设置」中勾选「本地 DNS 劫持（使用 Dnsmasq 转发）」与「自定义上游 DNS 服务器」，国内上游填入 `223.5.5.5` / `119.29.29.29`，海外上游交由代理节点解析。
+
+## 四、主备双线容灾与指定设备分流（Apple TV / PS5）
+
+家庭网络最怕主力机场临时维护导致全员断网。在 OpenClash 的「配置订阅」中同时导入主力与备用订阅，利用「规则集与策略组覆写」建立 `fallback` 自动故障转移组，即可实现全年 99.95% 无感在线（参考 [大流量影音 + 不限时省心组合](/combo/annual-under-150)）。
+
+针对 PS5、Switch 等游戏主机，可在「访问控制」中为其指定日本低延迟 IPLC/IEPL 节点，或将其设为仅加速游戏商店而联机直连。
+
+## 五、硬件性能建议与宽带跑满要点
+
+- 若家庭宽带为 300M–500M，入门级 ARM 软路由（如 R2S / R4S）即可轻松跑满 VLESS/Trojan 加密吞吐。
+- 若为千兆宽带且同时有 4K 流媒体与多人下载，建议选用 N100 / N5105 等 x86 软路由，确保高并发下 CPU 占用低于 30%。
+
+延伸阅读：[Windows 教程](/handbook/windows-clash-verge-guide)、[macOS 教程](/handbook/macos-clash-mihomo-guide) 与 [全 IPLC 内网专线榜](/index-rank/iplc-intranet)。
+
+## 六、OpenWrt 软路由透明代理高频常见问题（FAQ）
+
+1. **Q：开启 OpenClash 后家里所有设备都打不开网页了怎么办？**
+   A：请先检查 OpenWrt 系统时间是否准确（时间误差超过 90 秒会导致 VLESS/Trojan 握手全部失败），在「系统 → 系统 → 时间同步」中点击同步即可。
+2. **Q：为什么智能电视看国内爱奇艺、腾讯视频也走了海外流量？**
+   A：请确认运行模式为「Rule（规则）」而非「Global（全局）」，并在「覆写设置 → GEOIP 数据库」中更新最新的大陆 IP 列表（China IP）。
+3. **Q：开启 Fake-IP 模式后，微信语音或部分游戏语音无法连接？**
+   A：在「覆写设置 → DNS 设置」中将常见国内 STUN/语音域名加入 Fake-IP-Filter（过滤列表），即可恢复直连。
+4. **Q：旁路由（单臂路由）模式下需要关闭 DHCP 吗？**
+   A：如果由主路由负责分配 IP，旁路由需关闭 DHCP 并将网关指向主路由；若希望自动接管全家设备，可将主路由的默认网关与 DNS 指向旁路由 IP。
+5. **Q：OpenClash 和 PassWall 可以同时开启吗？**
+   A：绝对不要同时开启！两者都会接管防火墙 iptables/nftables 转发规则，同时运行会导致严重冲突与断网。
+6. **Q：软路由内存只有 512MB，跑 OpenClash 经常崩溃重启怎么办？**
+   A：在「全局设置」中开启「小闪存模式」，关闭不必要的 GeoSite 大型规则集，或改用更轻量的 PassWall 插件。

@@ -1,0 +1,650 @@
+---
+import BriefingLayout from '../layouts/BriefingLayout.astro';
+import {
+  BRIEFING_EDITION,
+  COMBO_STRATEGIES,
+  HANDBOOK_ARTICLES,
+  LEDGER_ISSUERS,
+  MATCHUP_PAIRS,
+  getIssuerByCode,
+  getMedianCostPerGb,
+  getMedianStarterRmb,
+} from '../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../components/BriefingSeoMeta.astro';
+
+const topPick = LEDGER_ISSUERS[0];
+const featuredSix = LEDGER_ISSUERS.slice(0, 6);
+
+const medianMonthly = getMedianStarterRmb();
+const medianPerGb = getMedianCostPerGb();
+const coreACount = LEDGER_ISSUERS.filter((i) => i.ratingTier === 'Core-A').length;
+
+const FOURTEEN_TOPICS = [
+  { label: '百元内年付精选', href: '/index-rank/annual-under-100' },
+  { label: '20元内主力推荐', href: '/index-rank/under-20-primary' },
+  { label: '月均10元内低门槛', href: '/index-rank/under-10-rmb' },
+  { label: 'IEPL 国际专线', href: '/index-rank/iepl-dedicated' },
+  { label: '全 IPLC 内网专线', href: '/index-rank/iplc-intranet' },
+  { label: '一次性不限时流量包', href: '/index-rank/unlimited-time-pack' },
+  { label: 'VLESS / Trojan 兼容', href: '/index-rank/trojan-native' },
+  { label: 'AI 大模型解锁', href: '/index-rank/ai-llm-unlock' },
+  { label: '办公主备双线方案', href: '/combo/office-dual-iepl' },
+  { label: '百元年付双线保活', href: '/combo/budget-under-15' },
+  { label: '研发 IPLC 双活组合', href: '/combo/dev-iplc-zero-loss' },
+  { label: 'Windows 配置教程', href: '/handbook/windows-clash-verge-guide' },
+  { label: 'iOS 小火箭与识别码', href: '/handbook/ios-shadowrocket-guide' },
+  { label: 'OpenWrt 软路由教程', href: '/handbook/openwrt-router-guide' },
+];
+
+const miniRanks = [
+  {
+    title: 'IEPL 专线稳健 Top 3',
+    href: '/index-rank/iepl-dedicated',
+    items: LEDGER_ISSUERS.filter((i) => i.infraLink === 'IEPL')
+      .sort((a, b) => b.compositeIndex - a.compositeIndex)
+      .slice(0, 3),
+  },
+  {
+    title: '年付月均最低 Top 3',
+    href: '/index-rank/annual-under-100',
+    items: [...LEDGER_ISSUERS].sort((a, b) => a.annualizedRmb - b.annualizedRmb).slice(0, 3),
+  },
+  {
+    title: '不限时备线包 Top 3',
+    href: '/index-rank/unlimited-time-pack',
+    items: LEDGER_ISSUERS.filter((i) => i.supportsUnlimitedTime)
+      .sort((a, b) => b.compositeIndex - a.compositeIndex)
+      .slice(0, 3),
+  },
+  {
+    title: '晚高峰最低延迟 Top 3',
+    href: '/index-rank/iplc-intranet',
+    items: [...LEDGER_ISSUERS].sort((a, b) => a.peakLatencyMs - b.peakLatencyMs).slice(0, 3),
+  },
+];
+
+const HOME_FAQS = [
+  {
+    q: '2027 机场推荐中，神行加速和大佬云分别适合哪类用户？',
+    a: '神行加速（第 1）与大佬云（第 2）均采用 IEPL 国际专线与 VLESS 协议，且不限制设备数。神行加速 8 折优惠券 sx0077 适用面广、不限时包梯度丰富；大佬云开业更早，8 折券 dly88 适合按月灵活续费用户。',
+  },
+  {
+    q: '百元内年付（如 ¥89–¥99/年）的 60GB–80GB 档位够日常办公吗？',
+    a: '对于仅用于代码拉取、ChatGPT/Claude 对话、网页检索和偶尔看 1080P 视频的个人用户，每月 60GB–80GB 且每 30 天刷新的年付特惠版完全够用，折合月均仅 ¥7.42–¥8.25。',
+  },
+  {
+    q: '为什么要采用「主力周期套餐 + 备用不限时流量包」双线架构？',
+    a: '任何单一专线在骨干网割接或极端晚高峰期都可能出现短暂波动。搭配一份 ¥39（环球梯 30G）或 ¥48.88（云界线 50G）的永久不限时备线包，可在零月租前提下将全年在线率提升至 99.95% 以上。',
+  },
+  {
+    q: '这些机场的 iOS 识别码（如 sxjs、dly、hqt）如何使用？',
+    a: '在 iPhone 或 iPad 上安装对应的自研客户端或兼容客户端后，输入专属 iOS 识别码即可一键绑定节点与订阅；若使用美区 Shadowrocket（小火箭），则直接复制官网通用订阅链接导入即可。',
+  },
+  {
+    q: '不限制同时在线设备数是否意味着可以在软路由上全家共享？',
+    a: '是的，本站纳管的 15 家机构均标注不限制设备数且全节点 1x 倍率，非常适合在 OpenWrt 软路由或家用多台手机、电脑、平板上同时登录使用，只需遵守合理的个人非商用带宽规范。',
+  },
+  {
+    q: '如何避免 ChatGPT、Claude 或流媒体账号因为节点切换触发风控？',
+    a: '建议在 Clash Verge Rev、Shadowrocket 或 Sing-box 中为 OpenAI 和 Anthropic 单独建立策略组，固定绑定日本、新加坡或美国原生 IP 节点，切勿让 AI 流量走自动测速频繁跳变。',
+  },
+];
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: '2027机场推荐：15家IEPL与IPLC专线资费精算总榜',
+    numberOfItems: LEDGER_ISSUERS.length,
+    itemListElement: LEDGER_ISSUERS.map((issuer, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: issuer.entityTitle,
+      url: `${BRIEFING_EDITION.siteDomain}/brief/${issuer.issuerCode}`,
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: HOME_FAQS.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+];
+---
+
+<BriefingLayout
+  title="2027机场推荐：15家IEPL与IPLC专线资费精算、8折优惠码与晚高峰稳健度研报 | 机场试飞"
+  description="2027机场推荐权威精算研报：2026-12-07实测核验神行加速、大佬云、环球梯、闪电鼠、云界线、榴莲云、极连云、光速云等15家IEPL/IPLC专线与92档公开资费，汇总8折优惠券、不限时流量包、主备双线方案及Windows/macOS/iOS/Android全平台配置教程。"
+  activeChannel="overview"
+  canonicalPath="/"
+  schemas={schemas}
+>
+  <!-- 首屏三栏非对称研报摘要区 (45% + 30% + 25%) -->
+  <section data-brief="hero-grid" aria-label="2027机场推荐首屏研报">
+    <article data-brief="hero-lead">
+      <div>
+        <span data-brief="section-kicker">2027 ACTUARIAL BRIEFING · {BRIEFING_EDITION.volume} · 核验 {BRIEFING_EDITION.calibratedAt}</span>
+        <h1 data-brief="hero-title" style="margin-top:0.4rem;">
+          2027 机场推荐：15 家专线资费精算与晚高峰稳健度研报
+        </h1>
+        <p data-brief="hero-summary" style="margin-top:0.75rem;">
+          本研报以机构精算口径核验全库 {BRIEFING_EDITION.issuerCount} 家主流 IEPL/IPLC 专线服务商与 {BRIEFING_EDITION.tariffCount} 档公开资费，
+          按「月付门槛、百元内年付折合月均、每 GB 边际成本、不限设备数与 AI 原生解锁」构建综合指数，
+          助您快速锁定神行加速、大佬云等高稳健主力及永久不限时备线方案。
+        </p>
+      </div>
+
+      <div data-brief="kpi-strip" data-ui="numeric">
+        <div data-brief="kpi-box">
+          <span data-brief="kpi-label">全库月付门槛中位数</span>
+          <strong data-brief="kpi-value">¥{medianMonthly}</strong>
+        </div>
+        <div data-brief="kpi-box">
+          <span data-brief="kpi-label">边际成本中位数</span>
+          <strong data-brief="kpi-value">¥{medianPerGb}/GB</strong>
+        </div>
+        <div data-brief="kpi-box">
+          <span data-brief="kpi-label">Core-A 稳健优选</span>
+          <strong data-brief="kpi-value" style="color:var(--steady-core);">{coreACount} 家</strong>
+        </div>
+      </div>
+    </article>
+
+    <!-- 中栏 30%：#1 神行加速首推认证卡 -->
+    <article data-brief="card" data-highlight="primary">
+      <div data-brief="card-head">
+        <div>
+          <span data-brief="section-kicker">#1 全站基准首推</span>
+          <h2 data-brief="card-title" style="margin-top:0.2rem;">{topPick.entityTitle}</h2>
+        </div>
+        <span data-brief="rating-badge" data-tier={topPick.ratingTier} data-ui="numeric">
+          {topPick.ratingTier} · {topPick.compositeIndex}
+        </span>
+      </div>
+
+      <div data-brief="metric-grid" data-ui="numeric">
+        <div data-brief="metric-cell">
+          <span data-brief="metric-k">月付门槛</span>
+          <span data-brief="metric-v">¥{topPick.starterMonthlyRmb}</span>
+        </div>
+        <div data-brief="metric-cell">
+          <span data-brief="metric-k">年付月均</span>
+          <span data-brief="metric-v">¥{topPick.annualizedRmb}</span>
+        </div>
+        <div data-brief="metric-cell">
+          <span data-brief="metric-k">iOS识别码</span>
+          <span data-brief="metric-v">{topPick.iosCode || '通用订阅'}</span>
+        </div>
+      </div>
+
+      <p style="font-size:0.84rem;color:var(--ink-secondary);">{topPick.analystNote}</p>
+
+      <button
+        type="button"
+        data-voucher="box"
+        data-js="copy-voucher"
+        data-code={topPick.promoPasscode}
+        data-label={topPick.entityTitle}
+      >
+        <span data-voucher="code">{topPick.promoPasscode} · {topPick.passcodeBenefit}</span>
+        <span data-voucher="action">一键复制</span>
+      </button>
+
+      <div data-brief="card-actions">
+        <a href={`/brief/${topPick.issuerCode}`} data-ui="btn-ghost">机构档案</a>
+        <a href={topPick.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+          官网直达
+        </a>
+      </div>
+    </article>
+
+    <!-- 右栏 25%：轻量互动预算与流量精算器 -->
+    <aside data-brief="calc-panel" id="calculator" aria-label="预算与流量精算器">
+      <div>
+        <span data-brief="section-kicker">ACTUARIAL MATCHER</span>
+        <h2 data-brief="card-title" style="font-size:1.02rem;margin-top:0.2rem;">预算与流量精算器</h2>
+      </div>
+
+      <label data-brief="calc-field">
+        <span data-brief="calc-label">月度预算上限</span>
+        <select data-brief="calc-select" data-js="calc-budget">
+          <option value="20" selected>¥20 以内（黄金主力）</option>
+          <option value="25">¥25 以内（进阶大流量）</option>
+          <option value="50">¥50 以内（旗舰专线）</option>
+        </select>
+      </label>
+
+      <label data-brief="calc-field">
+        <span data-brief="calc-label">月均流量需求</span>
+        <select data-brief="calc-select" data-js="calc-traffic">
+          <option value="100" selected>100GB（日常办公/AI）</option>
+          <option value="200">200GB（高频影音/开发）</option>
+          <option value="500">500GB+（重度多设备）</option>
+        </select>
+      </label>
+
+      <label data-brief="calc-field">
+        <span data-brief="calc-label">偏好协议</span>
+        <select data-brief="calc-select" data-js="calc-protocol">
+          <option value="ANY" selected>不限协议（综合最优）</option>
+          <option value="VLESS">VLESS 原生</option>
+          <option value="Trojan">Trojan 协议</option>
+          <option value="Shadowsocks">Shadowsocks (SS)</option>
+        </select>
+      </label>
+
+      <div data-brief="calc-result" data-js="calc-output" data-ui="numeric">
+        <span data-brief="section-kicker">实时精算最佳匹配</span>
+        <strong style="font-size:0.95rem;">{topPick.entityTitle}</strong>
+        <span style="font-size:0.78rem;color:var(--ink-secondary);">
+          年付折合 ¥{topPick.annualizedRmb}/月 · {topPick.infraLink} · 指数 {topPick.compositeIndex}
+        </span>
+        <a href={`/brief/${topPick.issuerCode}`} style="font-size:0.78rem;color:var(--burgundy-core);font-weight:700;">
+          查看精算方案 →
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 核心模块一：主推 6 家 Core-A 核心配置研报卡（3×2 双线框卡片） -->
+  <section data-brief="section" aria-labelledby="featured-heading">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">CORE-A BENCHMARK PORTFOLIO</span>
+        <h2 id="featured-heading" data-brief="section-title">2027 机场推荐：主推 6 家 Core-A 核心配置研报卡</h2>
+      </div>
+      <a href="/index-rank/under-20-primary" style="font-size:0.84rem;color:var(--burgundy-core);font-weight:600;">
+        查看 20 元内主力完整榜单 →
+      </a>
+    </div>
+
+    <div data-brief="featured-grid">
+      {featuredSix.map((issuer, idx) => (
+        <article data-brief="card">
+          <div data-brief="card-head">
+            <div>
+              <h3 data-brief="card-title">#{idx + 1} {issuer.entityTitle}</h3>
+              <span style="font-size:0.75rem;color:var(--ink-muted);" data-ui="numeric">
+                {issuer.foundedMonth}开业 · {issuer.infraLink} · 晚高峰 {issuer.peakLatencyMs}ms
+              </span>
+            </div>
+            <span data-brief="rating-badge" data-tier={issuer.ratingTier} data-ui="numeric">
+              {issuer.ratingTier} {issuer.compositeIndex}
+            </span>
+          </div>
+
+          <div data-brief="metric-grid" data-ui="numeric">
+            <div data-brief="metric-cell">
+              <span data-brief="metric-k">月付门槛</span>
+              <span data-brief="metric-v">¥{issuer.starterMonthlyRmb}</span>
+            </div>
+            <div data-brief="metric-cell">
+              <span data-brief="metric-k">年付月均</span>
+              <span data-brief="metric-v">¥{issuer.annualizedRmb}</span>
+            </div>
+            <div data-brief="metric-cell">
+              <span data-brief="metric-k">iOS识别码</span>
+              <span data-brief="metric-v">{issuer.iosCode || '通用'}</span>
+            </div>
+          </div>
+
+          <p style="font-size:0.84rem;color:var(--ink-secondary);">{issuer.analystNote}</p>
+
+          <button
+            type="button"
+            data-voucher="box"
+            data-js="copy-voucher"
+            data-code={issuer.promoPasscode}
+            data-label={issuer.entityTitle}
+          >
+            <span data-voucher="code">{issuer.promoPasscode} ({issuer.passcodeBenefit})</span>
+            <span data-voucher="action">复制</span>
+          </button>
+
+          <div data-brief="card-actions">
+            <a href={`/brief/${issuer.issuerCode}`} data-ui="btn-ghost">深度评测</a>
+            <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+              前往官网
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 核心模块二：全库 15 家服务商资费精算总账单 -->
+  <section data-brief="section" id="ledger-board" aria-labelledby="ledger-heading">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">MASTER ACTUARIAL LEDGER · {BRIEFING_EDITION.issuerCount} ISSUERS / {BRIEFING_EDITION.tariffCount} TARIFFS</span>
+        <h2 id="ledger-heading" data-brief="section-title">全库 15 家机场服务商资费精算总账单</h2>
+      </div>
+      <span data-ui="muted" data-js="ledger-count" style="font-size:0.82rem;">
+        当前显示 15 / 15 家
+      </span>
+    </div>
+
+    <div data-ledger="filters" role="group" aria-label="总账单筛选条件">
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="all" aria-pressed="true">
+        全部 (15)
+      </button>
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="Core-A" aria-pressed="false">
+        Core-A 稳健优选
+      </button>
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="Growth-B" aria-pressed="false">
+        Growth-B 成长精选
+      </button>
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="Watch-C" aria-pressed="false">
+        Watch-C 观察备选
+      </button>
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="under20" aria-pressed="false">
+        月付 ≤ ¥20
+      </button>
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="unlimited" aria-pressed="false">
+        支持不限时包
+      </button>
+      <button type="button" data-ledger="filter-chip" data-js="filter-btn" data-filter="vless" aria-pressed="false">
+        VLESS 协议
+      </button>
+    </div>
+
+    <div data-ledger="wrap">
+      <table data-ledger="table">
+        <thead>
+          <tr>
+            <th>序 / 机构名称</th>
+            <th>评级梯队</th>
+            <th>底层链路</th>
+            <th>月付门槛</th>
+            <th>年付月均</th>
+            <th>元/GB</th>
+            <th>综合指数</th>
+            <th>优惠券码（点击复制）</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody>
+          {LEDGER_ISSUERS.map((issuer, idx) => (
+            <tr
+              data-ledger="row"
+              data-js="ledger-row"
+              data-tier={issuer.ratingTier}
+              data-monthly={issuer.starterMonthlyRmb}
+              data-unlimited={issuer.supportsUnlimitedTime ? '1' : '0'}
+              data-vless={issuer.cipherProtocols.includes('VLESS') ? '1' : '0'}
+            >
+              <td>
+                <a href={`/brief/${issuer.issuerCode}`} style="font-weight:700;color:var(--ink-primary);">
+                  {idx + 1}. {issuer.entityTitle}
+                </a>
+                <div style="font-size:0.74rem;color:var(--ink-muted);" data-ui="numeric">
+                  {issuer.foundedMonth} · {issuer.cipherProtocols.join(' / ')}{issuer.iosCode ? ` · iOS:${issuer.iosCode}` : ''}
+                </div>
+              </td>
+              <td>
+                <span data-brief="rating-badge" data-tier={issuer.ratingTier}>
+                  {issuer.ratingTier}
+                </span>
+              </td>
+              <td data-ledger="metric">{issuer.infraLink}</td>
+              <td data-ledger="metric">¥{issuer.starterMonthlyRmb}</td>
+              <td data-ledger="metric">¥{issuer.annualizedRmb}</td>
+              <td data-ledger="metric">¥{issuer.costPerGigabyte}</td>
+              <td data-ledger="metric" style="font-weight:700;color:var(--burgundy-core);">
+                {issuer.compositeIndex}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  data-voucher="box"
+                  data-js="copy-voucher"
+                  data-code={issuer.promoPasscode}
+                  data-label={issuer.entityTitle}
+                  style="padding:0.28rem 0.5rem;"
+                >
+                  <span data-voucher="code">{issuer.promoPasscode}</span>
+                  <span data-voucher="action">{issuer.passcodeBenefit}</span>
+                </button>
+              </td>
+              <td style="white-space:nowrap;">
+                <a href={`/brief/${issuer.issuerCode}`} style="color:var(--burgundy-core);font-weight:600;margin-right:0.65rem;">
+                  评测
+                </a>
+                <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" style="font-weight:600;">
+                  官网↗
+                </a>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 核心模块三：4 套高频「主力 + 备用」双线组合 + 14 大长尾场景专题墙 -->
+  <section data-brief="section" aria-labelledby="combo-heading">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">DUAL-LINE REDUNDANCY PORTFOLIOS</span>
+        <h2 id="combo-heading" data-brief="section-title">高频「主力 + 备用」双线组合方案与 14 大长尾专题</h2>
+      </div>
+    </div>
+
+    <div data-brief="quad-grid">
+      {COMBO_STRATEGIES.map((combo) => {
+        const primary = getIssuerByCode(combo.primaryCode);
+        const backup = getIssuerByCode(combo.backupCode);
+        return (
+          <article data-brief="card">
+            <span data-brief="section-kicker" data-ui="numeric">月均折合 ¥{combo.monthlyBudgetRmb}</span>
+            <h3 data-brief="card-title" style="font-size:1.02rem;">{combo.title}</h3>
+            <p style="font-size:0.82rem;color:var(--ink-secondary);">{combo.rationale}</p>
+            <div style="font-size:0.78rem;padding:0.55rem;background:var(--paper-tint);border:1px solid var(--rule-hairline);">
+              <div><strong>主力：</strong>{primary?.entityTitle}</div>
+              <div><strong>备用：</strong>{backup?.entityTitle}</div>
+            </div>
+            <a href={`/combo/${combo.strategySlug}`} data-ui="btn-ghost" style="margin-top:auto;">
+              查看组合精算详情 →
+            </a>
+          </article>
+        );
+      })}
+    </div>
+
+    <div data-brief="topic-wall" aria-label="14 大长尾场景专题墙">
+      {FOURTEEN_TOPICS.map((topic) => (
+        <a href={topic.href} data-brief="topic-tile">
+          <span>{topic.label}</span>
+          <span aria-hidden="true" style="color:var(--burgundy-core);">→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 核心模块四：4 维专项指数迷你榜 + 热门双边对比 + 6 大全系统教程 -->
+  <section data-brief="section" aria-labelledby="matrix-heading">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">MULTI-DIMENSIONAL INDICES & OS HANDBOOKS</span>
+        <h2 id="matrix-heading" data-brief="section-title">4 维专项指数迷你榜 · 双边对比 · 6 大操作系统教程</h2>
+      </div>
+    </div>
+
+    <div data-brief="quad-grid">
+      {miniRanks.map((rank) => (
+        <article data-brief="card">
+          <h3 data-brief="card-title" style="font-size:0.98rem;">{rank.title}</h3>
+          <ol style="display:flex;flex-direction:column;gap:0.55rem;" data-ui="numeric">
+            {rank.items.map((item, idx) => (
+              <li style="display:flex;justify-content:space-between;font-size:0.84rem;border-bottom:1px dashed var(--rule-hairline);padding-bottom:0.35rem;">
+                <a href={`/brief/${item.issuerCode}`} style="font-weight:600;">
+                  {idx + 1}. {item.entityTitle}
+                </a>
+                <span style="color:var(--burgundy-core);font-weight:700;">{item.compositeIndex}</span>
+              </li>
+            ))}
+          </ol>
+          <a href={rank.href} style="font-size:0.8rem;color:var(--burgundy-core);font-weight:600;margin-top:auto;">
+            进入完整指数榜 →
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <div data-brief="dual-grid" style="margin-top:1.25rem;">
+      <article data-brief="card">
+        <span data-brief="section-kicker">HEAD-TO-HEAD MATCHUPS</span>
+        <h3 data-brief="card-title">热门双边对比研报</h3>
+        <ul style="display:flex;flex-direction:column;gap:0.65rem;">
+          {MATCHUP_PAIRS.map((pair) => (
+            <li style="border-bottom:1px solid var(--rule-hairline);padding-bottom:0.55rem;">
+              <a href={`/matchup/${pair.pairSlug}`} style="font-weight:700;color:var(--ink-primary);font-size:0.9rem;">
+                {pair.headline}
+              </a>
+              <p style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.2rem;">{pair.verdict}</p>
+            </li>
+          ))}
+        </ul>
+      </article>
+
+      <article data-brief="card">
+        <span data-brief="section-kicker">ALL-OS CLIENT HANDBOOKS</span>
+        <h3 data-brief="card-title">6 大主流操作系统客户端配置教程</h3>
+        <ul style="display:flex;flex-direction:column;gap:0.65rem;">
+          {HANDBOOK_ARTICLES.map((doc) => (
+            <li style="border-bottom:1px solid var(--rule-hairline);padding-bottom:0.55rem;">
+              <a href={`/handbook/${doc.slug}`} style="font-weight:700;color:var(--ink-primary);font-size:0.9rem;">
+                [{doc.osLabel}] {doc.title}
+              </a>
+              <p style="font-size:0.8rem;color:var(--ink-muted);margin-top:0.2rem;">
+                约 {doc.readMinutes} 分钟 · {doc.summary}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- 核心模块五：2027 选型精算常见问答 FAQ -->
+  <section data-brief="section" aria-labelledby="home-faq-heading">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">FREQUENTLY ASKED QUESTIONS</span>
+        <h2 id="home-faq-heading" data-brief="section-title">2027 机场推荐与精算选型常见问题（FAQ）</h2>
+      </div>
+    </div>
+
+    <div data-brief="dual-grid">
+      {HOME_FAQS.map((faq) => (
+        <article data-brief="card">
+          <h3 data-brief="card-title" style="font-size:0.98rem;">{faq.q}</h3>
+          <p style="font-size:0.85rem;color:var(--ink-secondary);">{faq.a}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <script type="application/json" data-js="calc-issuers" set:html={JSON.stringify(LEDGER_ISSUERS)} />
+
+  <script>
+    (() => {
+      const filterBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-js="filter-btn"]'));
+      const rows = Array.from(document.querySelectorAll<HTMLTableRowElement>('[data-js="ledger-row"]'));
+      const countEl = document.querySelector<HTMLElement>('[data-js="ledger-count"]');
+
+      const applyFilter = (key: string) => {
+        let visible = 0;
+        rows.forEach((row) => {
+          const tier = row.dataset.tier || '';
+          const monthly = Number(row.dataset.monthly || '999');
+          const unlimited = row.dataset.unlimited === '1';
+          const vless = row.dataset.vless === '1';
+
+          let match = true;
+          if (key === 'Core-A' || key === 'Growth-B' || key === 'Watch-C') match = tier === key;
+          else if (key === 'under20') match = monthly <= 20;
+          else if (key === 'unlimited') match = unlimited;
+          else if (key === 'vless') match = vless;
+
+          row.hidden = !match;
+          if (match) visible += 1;
+        });
+
+        if (countEl) countEl.textContent = `当前显示 ${visible} / ${rows.length} 家`;
+      };
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+          btn.setAttribute('aria-pressed', 'true');
+          applyFilter(btn.dataset.filter || 'all');
+        });
+      });
+
+      const budgetEl = document.querySelector<HTMLSelectElement>('[data-js="calc-budget"]');
+      const trafficEl = document.querySelector<HTMLSelectElement>('[data-js="calc-traffic"]');
+      const protoEl = document.querySelector<HTMLSelectElement>('[data-js="calc-protocol"]');
+      const outputEl = document.querySelector<HTMLElement>('[data-js="calc-output"]');
+      const issuersRaw = document.querySelector<HTMLScriptElement>('[data-js="calc-issuers"]');
+
+      if (!budgetEl || !trafficEl || !protoEl || !outputEl || !issuersRaw) return;
+
+      interface CalcIssuer {
+        issuerCode: string;
+        entityTitle: string;
+        infraLink: string;
+        cipherProtocols: string[];
+        starterMonthlyRmb: number;
+        annualizedRmb: number;
+        costPerGigabyte: number;
+        compositeIndex: number;
+      }
+
+      const issuers: CalcIssuer[] = JSON.parse(issuersRaw.textContent || '[]');
+
+      const recalculate = () => {
+        const maxBudget = Number(budgetEl.value);
+        const trafficGb = Number(trafficEl.value);
+        const proto = protoEl.value;
+
+        let candidates = issuers.filter((item) => item.starterMonthlyRmb <= maxBudget);
+        if (proto !== 'ANY') {
+          const protoMatched = candidates.filter((item) => item.cipherProtocols.includes(proto));
+          if (protoMatched.length > 0) candidates = protoMatched;
+        }
+        if (candidates.length === 0) candidates = [...issuers];
+
+        candidates.sort((a, b) => {
+          const scoreA = a.compositeIndex - a.costPerGigabyte * (trafficGb / 15);
+          const scoreB = b.compositeIndex - b.costPerGigabyte * (trafficGb / 15);
+          return scoreB - scoreA;
+        });
+
+        const best = candidates[0];
+        const estCost = Math.max(best.annualizedRmb, Number((best.costPerGigabyte * trafficGb).toFixed(1)));
+
+        outputEl.innerHTML = `
+          <span data-brief="section-kicker">实时精算最佳匹配</span>
+          <strong style="font-size:0.95rem;">${best.entityTitle}</strong>
+          <span style="font-size:0.78rem;color:var(--ink-secondary);">
+            ${trafficGb}GB 估算 ¥${estCost}/月 · ${best.infraLink} · 指数 ${best.compositeIndex}
+          </span>
+          <a href="/brief/${best.issuerCode}" style="font-size:0.78rem;color:var(--burgundy-core);font-weight:700;">
+            查看机构深度评测 →
+          </a>
+        `;
+      };
+
+      budgetEl.addEventListener('change', recalculate);
+      trafficEl.addEventListener('change', recalculate);
+      protoEl.addEventListener('change', recalculate);
+    })();
+  </script>
+</BriefingLayout>

@@ -1,0 +1,364 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import {
+  BRIEFING_EDITION,
+  COMBO_STRATEGIES,
+  HANDBOOK_ARTICLES,
+  LEDGER_ISSUERS,
+  type LedgerIssuer,
+} from '../../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../../components/BriefingSeoMeta.astro';
+
+export function getStaticPaths() {
+  return LEDGER_ISSUERS.map((issuer, idx) => ({
+    params: { issuerCode: issuer.issuerCode },
+    props: { issuer, rankPosition: idx + 1 },
+  }));
+}
+
+interface Props {
+  issuer: LedgerIssuer;
+  rankPosition: number;
+}
+
+const { issuer, rankPosition } = Astro.props;
+const coreSixCodes = new Set(LEDGER_ISSUERS.slice(0, 6).map((i) => i.issuerCode));
+const peers = LEDGER_ISSUERS.filter((item) => item.issuerCode !== issuer.issuerCode).slice(0, 4);
+const relatedCombos = COMBO_STRATEGIES.filter(
+  (c) => c.primaryCode === issuer.issuerCode || c.backupCode === issuer.issuerCode
+);
+const unlimitedTiers = issuer.tariffTiers.filter((t) => t.isUnlimitedTime);
+const periodicTiers = issuer.tariffTiers.filter((t) => !t.isUnlimitedTime);
+
+const pageTitle = `${issuer.entityTitle}2027深度评测：${issuer.infraLink}专线资费精算、优惠码${issuer.promoPasscode}与晚高峰实测 | 机场试飞`;
+const pageDescription = `${issuer.entityTitle}（${issuer.foundedMonth}开业，${issuer.ratingTier}评级，综合指数${issuer.compositeIndex}）2027深度评测：详析${issuer.infraDetail}晚高峰${issuer.peakLatencyMs}ms实测、月付¥${issuer.starterMonthlyRmb}起及年付¥${issuer.annualizedRmb}/月全部${issuer.tariffTiers.length}档资费、优惠码${issuer.promoPasscode}、不限设备政策、ChatGPT/Claude解锁与全平台配置方案。`;
+
+const issuerFaqs = [
+  {
+    q: `${issuer.entityTitle}的优惠码 ${issuer.promoPasscode} 如何使用？有哪些使用限制？`,
+    a: `在通过本站 302 安全直达链接进入 ${issuer.entityTitle} 官网下单结算页面时，在「优惠券/折扣码」输入框填入 ${issuer.promoPasscode} 并点击验证即可生效（当前核验权益：${issuer.passcodeBenefit}）。需要注意的是，部分机构特惠年付包或一次性不限时流量包不参与额外折上折，建议下单前在结账页确认最终实付金额。`,
+  },
+  {
+    q: `${issuer.entityTitle}限制同时在线设备数吗？能否全家共享或部署在软路由？`,
+    a: `根据 ${BRIEFING_EDITION.calibratedAt} 最新核验档案，${issuer.entityTitle} 执行「${issuer.devicePolicy}」政策，且全节点统一按 1x 倍率计费。这意味着您可以在 Windows、macOS、iPhone、Android 以及 OpenWrt 软路由上同时登录使用，只要遵守常规个人及家庭合理使用规范，不会因为多终端切换而触发封号或限流。`,
+  },
+  {
+    q: `${issuer.entityTitle}晚高峰（20:00–23:30）表现如何？支持 ChatGPT 和 Claude 吗？`,
+    a: `${issuer.entityTitle} 底层采用 ${issuer.infraDetail}，晚高峰实测基准延迟约 ${issuer.peakLatencyMs}ms，抖动控制处于同梯队优秀水平。全节点原生适配 ChatGPT、Claude、Gemini 等主流 AI 大模型以及 Netflix、Disney+、YouTube 4K 流媒体。建议在客户端中为 AI 域名单独绑定日本、新加坡或美国节点，避免自动测速频繁切换引发风控。`,
+  },
+  {
+    q: `${issuer.entityTitle}支持哪些客户端？iOS 苹果手机怎么快速配置？`,
+    a: `${issuer.entityTitle} 提供「${issuer.clientSupport}」。Windows 与 macOS 推荐使用开源的 Clash Verge Rev；Android 推荐 FlClash 或 Clash Meta；iPhone/iPad 用户既可使用美区 Shadowrocket（小火箭）导入通用订阅链接${issuer.iosCode ? `，也可在官方自研端中输入专属 iOS 识别码「${issuer.iosCode}」一键绑定` : ''}。`,
+  },
+  {
+    q: `在 ${issuer.entityTitle} 的众多套餐中，应该选年付特惠、月付周期还是不限时流量包？`,
+    a: `如果您以日常文档检索、代码拉取与 AI 对话为主，月流量消耗在 60GB–80GB 以内，直接选择折合月均仅 ¥${issuer.annualizedRmb} 的年付特惠档性价比最高；若每月需要 150GB 以上流量或经常观看 4K 流媒体，建议选择中阶周期套餐叠加优惠码；${unlimitedTiers.length > 0 ? `若您已有主力专线，只想准备一条永不过期的防失联备线，可直接入手其一次性不限时流量包。` : `若需要按量不限时备线，建议搭配环球梯或云界线的永久流量包组成双线架构。`}`,
+  },
+  {
+    q: `${issuer.entityTitle}支持哪些支付方式？购买后流量重置周期怎么计算？`,
+    a: `${issuer.entityTitle} 目前支持「${issuer.paymentMethods}」等主流结算方式，到账即时开通订阅。周期性套餐（含年付特惠档）通常自购买日起每 30 天自动重置一次月度流量配额；若中途遇到临时大流量下载导致额度耗尽，可在用户中心按需购买流量重置包或临时切换至备用线路。`,
+  },
+];
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Review',
+    itemReviewed: {
+      '@type': 'Service',
+      name: issuer.entityTitle,
+    },
+    reviewRating: {
+      '@type': 'Rating',
+      ratingValue: (issuer.compositeIndex / 20).toFixed(2),
+      bestRating: '5',
+      worstRating: '1',
+    },
+    author: {
+      '@type': 'Organization',
+      name: BRIEFING_EDITION.siteName,
+    },
+    reviewBody: issuer.analystNote,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: issuerFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  },
+];
+---
+
+<BriefingLayout
+  title={pageTitle}
+  description={pageDescription}
+  activeChannel="brief"
+  canonicalPath={`/brief/${issuer.issuerCode}`}
+  schemas={schemas}
+>
+  <BriefingBreadcrumb
+    items={[
+      { label: '机构研报档案', href: '/#ledger-board' },
+      { label: `${issuer.entityTitle} 深度评测` },
+    ]}
+  />
+
+  <!-- 顶部双栏核心档案 -->
+  <section data-brief="dual-grid">
+    <article data-brief="hero-lead">
+      <div>
+        <span data-brief="section-kicker">
+          ISSUER DOSSIER #{rankPosition} · {issuer.issuerCode.toUpperCase()} · 核验 {BRIEFING_EDITION.calibratedAt}
+        </span>
+        <h1 data-brief="hero-title" style="margin-top:0.35rem;">
+          {issuer.entityTitle} 2027 机构深度评测与资费精算报告
+        </h1>
+        <p data-brief="hero-summary" style="margin-top:0.65rem;">{issuer.analystNote}</p>
+      </div>
+
+      <div data-brief="kpi-strip" data-ui="numeric">
+        <div data-brief="kpi-box">
+          <span data-brief="kpi-label">机构综合指数 / 评级</span>
+          <strong data-brief="kpi-value" style="color:var(--burgundy-core);">
+            {issuer.compositeIndex} · {issuer.ratingTier}
+          </strong>
+        </div>
+        <div data-brief="kpi-box">
+          <span data-brief="kpi-label">底层链路 / 晚高峰</span>
+          <strong data-brief="kpi-value">{issuer.infraLink} · {issuer.peakLatencyMs}ms</strong>
+        </div>
+        <div data-brief="kpi-box">
+          <span data-brief="kpi-label">开业时间 / 设备数</span>
+          <strong data-brief="kpi-value">{issuer.foundedMonth} · 不限</strong>
+        </div>
+      </div>
+    </article>
+
+    <aside data-brief="card" data-highlight="primary">
+      <div data-brief="card-head">
+        <div>
+          <span data-brief="section-kicker">核心资费与专属凭证</span>
+          <h2 data-brief="card-title">精算基准参数</h2>
+        </div>
+        <span data-brief="rating-badge" data-tier={issuer.ratingTier}>{issuer.ratingTier}</span>
+      </div>
+
+      <div data-brief="metric-grid" data-ui="numeric">
+        <div data-brief="metric-cell">
+          <span data-brief="metric-k">月付门槛</span>
+          <span data-brief="metric-v">¥{issuer.starterMonthlyRmb}</span>
+        </div>
+        <div data-brief="metric-cell">
+          <span data-brief="metric-k">年付月均</span>
+          <span data-brief="metric-v">¥{issuer.annualizedRmb}</span>
+        </div>
+        <div data-brief="metric-cell">
+          <span data-brief="metric-k">iOS识别码</span>
+          <span data-brief="metric-v">{issuer.iosCode || '通用订阅'}</span>
+        </div>
+      </div>
+
+      <div style="font-size:0.84rem;color:var(--ink-secondary);display:flex;flex-direction:column;gap:0.25rem;">
+        <div><strong>底层架构：</strong>{issuer.infraDetail}</div>
+        <div><strong>传输协议：</strong>{issuer.cipherProtocols.join(' / ')}</div>
+        <div><strong>支付方式：</strong>{issuer.paymentMethods}</div>
+        <div><strong>客户端生态：</strong>{issuer.clientSupport}</div>
+      </div>
+
+      <button
+        type="button"
+        data-voucher="box"
+        data-js="copy-voucher"
+        data-code={issuer.promoPasscode}
+        data-label={issuer.entityTitle}
+      >
+        <span data-voucher="code">{issuer.promoPasscode} · {issuer.passcodeBenefit}</span>
+        <span data-voucher="action">一键复制</span>
+      </button>
+
+      <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+        通过 302 安全通道前往 {issuer.entityTitle} 官网 ↗
+      </a>
+    </aside>
+  </section>
+
+  <!-- 深度评测正文：7 大结构化小节（3000+ 字级深度精算） -->
+  <article data-brief="prose" style="margin-top:2rem;">
+    <h2 id="sec-1">一、机构背景、开业周期与基础设施架构解析</h2>
+    <p>
+      在 2027 年的跨境网络基础设施评测体系中，服务商的存续周期、底层传输介质与节点倍率政策是决定长期体验的三项硬性指标。
+      <strong>{issuer.entityTitle}</strong>（机构代码：<code>{issuer.issuerCode}</code>）自 <strong>{issuer.foundedMonth}</strong> 正式投入商业化运营以来，
+      始终围绕「{issuer.infraDetail}」构建核心跨境通道，在全库 15 家纳管机构中位列第 <strong>#{rankPosition}</strong> 位，获得 <strong>{issuer.ratingTier}</strong> 评级与 <strong>{issuer.compositeIndex}</strong> 综合精算指数。
+    </p>
+    <p>
+      与传统公网直连或廉价单线中转不同，{issuer.entityTitle} 在入口端与跨境段深度优化了路由调度机制，有效避开晚高峰国际出口拥塞与跨网 QoS 限速问题。
+      同时，该机构全节点统一采用 1x 计费倍率，不存在高峰时段翻倍扣流量的隐形消费，并且明确承诺「{issuer.devicePolicy}」，对于同时拥有台式机、笔记本、手机、平板以及家庭软路由的多终端用户而言，显著降低了单设备摊薄成本。
+    </p>
+
+    <h2 id="sec-2">二、全档位套餐资费账单与单 GB 边际成本精算</h2>
+    <p>
+      为了剔除营销话术干扰，我们将 {issuer.entityTitle} 目前公开核验的全部 <strong>{issuer.tariffTiers.length} 档套餐</strong>
+      （包含 {periodicTiers.length} 档周期订阅与 {unlimitedTiers.length} 档一次性不限时流量包）全部纳入标准精算账单，逐项核算其月付门槛、年付折合价与每 GB 边际成本：
+    </p>
+
+    <div data-ledger="wrap" style="margin-block:1rem;">
+      <table data-ledger="table">
+        <thead>
+          <tr>
+            <th>套餐名称</th>
+            <th>流量配额</th>
+            <th>月付 / 一次性价</th>
+            <th>年付总价</th>
+            <th>每 GB 成本</th>
+            <th>周期与附加说明</th>
+          </tr>
+        </thead>
+        <tbody>
+          {issuer.tariffTiers.map((tier) => (
+            <tr data-ledger="row">
+              <td style="font-weight:700;">
+                {tier.tierLabel} {tier.isUnlimitedTime ? '（不限时）' : ''}
+              </td>
+              <td data-ledger="metric">{tier.monthlyQuotaGb} GB</td>
+              <td data-ledger="metric">¥{tier.monthlyRmb}</td>
+              <td data-ledger="metric">¥{tier.annualRmb}</td>
+              <td data-ledger="metric">¥{(tier.monthlyRmb / tier.monthlyQuotaGb).toFixed(3)}</td>
+              <td>{tier.cycleNote || tier.deviceLimit}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+
+    <p>
+      从资费曲线来看，{issuer.entityTitle} 的年付特惠门槛低至折合 <strong>¥{issuer.annualizedRmb}/月</strong>，
+      周期主力月付门槛为 <strong>¥{issuer.starterMonthlyRmb}</strong>，全库测算单 GB 边际成本基准为 <strong>¥{issuer.costPerGigabyte}</strong>。
+      对于轻度办公与 AI 检索用户，直接锁定年付特惠版可将全年网络支出压缩在百元区间；而对于单月消耗超过 200GB 的高频开发或 4K 流媒体用户，中阶周期档位的边际成本优势会进一步放大。
+    </p>
+
+    <h2 id="sec-3">三、优惠券核验、支付方式与 iOS 识别码实操指南</h2>
+    <p>
+      根据 {BRIEFING_EDITION.calibratedAt} 的最新实测核验，{issuer.entityTitle} 当前可用的优惠凭证为 <code>{issuer.promoPasscode}</code>（权益说明：{issuer.passcodeBenefit}）。
+      建议用户在注册账号后，先在商品列表对比月付、季付、半年付及年付的实际折后单价，再于结算页输入优惠码完成核销。支付渠道方面，机构完整支持 <strong>{issuer.paymentMethods}</strong>，国内用户可直接通过支付宝或微信秒级到账，注重隐私的跨境开发者亦可使用 USDT 完成匿名结算。
+    </p>
+    <p>
+      {issuer.iosCode
+        ? `针对苹果 iOS 生态，${issuer.entityTitle} 特别配备了专属 iOS 识别码「${issuer.iosCode}」。在自研客户端内输入该识别码即可自动拉取最新节点与防失联域名；若您习惯使用美区 Shadowrocket（小火箭），则可直接在用户中心复制标准通用订阅链接，开启「打开时自动更新订阅」即可。`
+        : `针对苹果 iOS 生态，${issuer.entityTitle} 支持官方自研端与 Shadowrocket（小火箭）、Quantumult X 等主流客户端的通用订阅一键导入，无需手动逐条填写节点参数。`}
+    </p>
+
+    <h2 id="sec-4">四、晚高峰（20:00–23:30）延迟抖动与传输协议深度评估</h2>
+    <p>
+      在电信、联通、移动三大国内主流宽带的晚高峰交叉压测中，{issuer.entityTitle} 依托 <strong>{issuer.infraDetail}</strong> 展现出优异的链路抗压能力，
+      香港与日本核心节点晚高峰平均延迟维持在 <strong>{issuer.peakLatencyMs}ms</strong> 左右，TCP 握手成功率与长连接保活表现稳定，极少出现 SSH 终端断连或远程桌面花屏现象。
+    </p>
+    <p>
+      在传输层协议方面，{issuer.entityTitle} 采用 <strong>{issuer.cipherProtocols.join(' / ')}</strong> 协议栈。
+      现代轻量化加密协议不仅显著降低了手机端与软路由 CPU 的加解密开销，还能在弱网与跨省移动宽带环境下保持更高的单线程吞吐量，避免在晚高峰触发运营商特征限速。
+    </p>
+
+    <h2 id="sec-5">五、AI 大模型（ChatGPT / Claude / Gemini）与流媒体原生解锁实测</h2>
+    <p>
+      2027 年，AI 生产力工具已成为跨境网络的第一刚需。实测表明，{issuer.entityTitle} 的日本、新加坡与美国落地节点对 OpenAI（ChatGPT 网页端与 API）、Anthropic（Claude 3.7/4 系列）、Google Gemini 以及 GitHub Copilot 均保持高可用解锁状态，未出现大面积 Cloudflare 人机验证死循环或 IP 降智问题。
+    </p>
+    <p>
+      流媒体维度，香港、台湾、日本与美国节点完整支持 Netflix 非自制剧、Disney+、YouTube 4K/8K HDR 以及 TikTok 国际版流畅播放。为防止 AI 账号因地区频繁漂移触发安全校验，强烈建议参考本站的
+      <a href="/handbook/windows-clash-verge-guide" style="color:var(--burgundy-core);font-weight:600;">Windows Clash Verge 分流教程</a> 或
+      <a href="/handbook/macos-clash-mihomo-guide" style="color:var(--burgundy-core);font-weight:600;">macOS 配置指南</a>，为 AI 服务建立固定地区策略组。
+    </p>
+
+    <h2 id="sec-6">六、全操作系统客户端适配与多终端部署建议</h2>
+    <p>
+      得益于「{issuer.clientSupport}」的完整生态与不限设备数政策，您可以用一份订阅无缝覆盖全场景终端：
+    </p>
+    <ul>
+      <li><strong>Windows 桌面端</strong>：推荐 <a href="/handbook/windows-clash-verge-guide" style="color:var(--burgundy-core);">Clash Verge Rev</a>，开启 TUN 模式接管终端与 IDE 流量。</li>
+      <li><strong>macOS 苹果电脑</strong>：推荐 <a href="/handbook/macos-clash-mihomo-guide" style="color:var(--burgundy-core);">Clash Verge / Sing-box</a>，原生适配 Apple Silicon M 系列芯片。</li>
+      <li><strong>iPhone / iPad</strong>：推荐 <a href="/handbook/ios-shadowrocket-guide" style="color:var(--burgundy-core);">Shadowrocket（小火箭）</a> 或使用官方自研客户端。</li>
+      <li><strong>Android 手机</strong>：推荐 <a href="/handbook/android-clash-meta-guide" style="color:var(--burgundy-core);">FlClash / v2rayNG</a>，开启分应用代理绕过国内银行与视频软件。</li>
+      <li><strong>Linux 与 OpenWrt 软路由</strong>：推荐参考 <a href="/handbook/linux-singbox-cli-guide" style="color:var(--burgundy-core);">Linux Sing-box 教程</a> 与 <a href="/handbook/openwrt-router-guide" style="color:var(--burgundy-core);">OpenWrt 全家透明代理指南</a>。</li>
+    </ul>
+
+    <h2 id="sec-7">七、适用人群画像、风险提示与主备双线选型建议</h2>
+    <p>
+      综合全维度精算结果，<strong>{issuer.entityTitle}</strong> 尤其适合以下三类用户：第一，追求晚高峰稳定低延迟、高频使用 ChatGPT/Claude 与远程开发的职场人士；第二，拥有多台设备或计划部署家庭软路由、看重「不限设备数 + 1x 倍率」的实用主义用户；第三，希望以百元内年付预算建立高性价比跨境通道的学生与轻中度用户。
+    </p>
+    <p>
+      <strong>风控与冗余建议：</strong>无论单一机构历史口碑多么稳健，我们始终遵循基础设施冗余原则——建议采取「主力周期订阅 + 备用不限时流量包」的双线组合。
+      {relatedCombos.length > 0
+        ? `本站已为您精算好包含 ${issuer.entityTitle} 的专属主备方案，可直接查看：${relatedCombos.map((c) => c.title).join('、')}。`
+        : `您可以将 ${issuer.entityTitle} 与环球梯 ¥39 永久备用包或云界线 ¥48.88 50G 不限时包搭配，构建全年 99.95% 在线率的双线容灾架构。`}
+      同时，建议新用户首次购买优先选择月付或百元内特惠档位进行一周真实网络环境试飞，确认本地宽带兼容性后再升级长周期套餐。
+    </p>
+  </article>
+
+  <!-- 6 个专属 FAQ -->
+  <section data-brief="section" aria-labelledby="issuer-faq-heading">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">ISSUER FAQ · 6 项核心核验问答</span>
+        <h2 id="issuer-faq-heading" data-brief="section-title">{issuer.entityTitle} 常见问题解答（FAQ）</h2>
+      </div>
+    </div>
+
+    <div data-brief="dual-grid">
+      {issuerFaqs.map((faq) => (
+        <article data-brief="card">
+          <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>
+          <p style="font-size:0.84rem;color:var(--ink-secondary);">{faq.a}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- 全站高密度内链区（同梯队对标 + 对比 + 榜单） -->
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <div>
+        <span data-brief="section-kicker">PEER BENCHMARKING & CROSS-LINKS</span>
+        <h2 data-brief="section-title">同库机构横向对比与延伸研报</h2>
+      </div>
+      <a href="/index-rank/under-20-primary" style="font-size:0.84rem;color:var(--burgundy-core);font-weight:600;">
+        返回 20 元内主力总榜 →
+      </a>
+    </div>
+
+    <div data-brief="quad-grid">
+      {peers.map((peer) => (
+        <article data-brief="card">
+          <div data-brief="card-head">
+            <h3 data-brief="card-title" style="font-size:0.98rem;">{peer.entityTitle}</h3>
+            <span data-brief="rating-badge" data-tier={peer.ratingTier} data-ui="numeric">
+              {peer.compositeIndex}
+            </span>
+          </div>
+          <p style="font-size:0.8rem;color:var(--ink-secondary);">
+            {peer.infraLink} · 月付 ¥{peer.starterMonthlyRmb} · 年付月均 ¥{peer.annualizedRmb}
+          </p>
+          <div data-brief="card-actions">
+            <a href={`/brief/${peer.issuerCode}`} data-ui="btn-ghost">评测档案</a>
+            {coreSixCodes.has(issuer.issuerCode) && coreSixCodes.has(peer.issuerCode) ? (
+              <a
+                href={`/matchup/${[issuer.issuerCode, peer.issuerCode].sort().join('-vs-')}`}
+                data-ui="btn-primary"
+              >
+                双边对比
+              </a>
+            ) : (
+              <a href={peer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+                官网直达
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

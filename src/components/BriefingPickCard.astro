@@ -1,0 +1,51 @@
+---
+import { getIssuerByCode } from '../briefing/ledger-index';
+
+interface Props {
+  issuerCode: string;
+  note?: string;
+}
+
+const { issuerCode, note } = Astro.props;
+const issuer = getIssuerByCode(issuerCode);
+---
+
+{issuer && (
+  <aside data-brief="pick-card" aria-label={`机构推荐：${issuer.entityTitle}`}>
+    <div data-brief="pick-head">
+      <div>
+        <span data-brief="section-kicker">实务手册内嵌精选</span>
+        <h4 data-brief="pick-title">{issuer.entityTitle}</h4>
+      </div>
+      <span data-brief="rating-badge" data-tier={issuer.ratingTier}>
+        {issuer.ratingTier} · {issuer.compositeIndex}
+      </span>
+    </div>
+
+    <p data-brief="pick-note">{note || issuer.analystNote}</p>
+
+    <div data-brief="pick-metrics" data-ui="numeric">
+      <span>月付门槛 ¥{issuer.starterMonthlyRmb}</span>
+      <span>年付月均 ¥{issuer.annualizedRmb}</span>
+      <span>单价 ¥{issuer.costPerGigabyte}/GB</span>
+      <span>链路 {issuer.infraLink}</span>
+    </div>
+
+    <div data-brief="pick-actions">
+      <button
+        type="button"
+        data-voucher="box"
+        data-js="copy-voucher"
+        data-code={issuer.promoPasscode}
+        data-label={issuer.entityTitle}
+      >
+        <span data-voucher="code">{issuer.promoPasscode} ({issuer.passcodeBenefit})</span>
+        <span data-voucher="action">复制优惠码</span>
+      </button>
+      <a href={`/brief/${issuer.issuerCode}`} data-ui="btn-ghost">机构档案</a>
+      <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+        前往官网
+      </a>
+    </div>
+  </aside>
+)}

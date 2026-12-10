@@ -1,0 +1,87 @@
+---
+title: Linux（Ubuntu / Debian / Arch）Sing-box 与 Mihomo 命令行代理配置指南
+category: Linux 教程
+readMinutes: 9
+summary: 2027年Linux（Ubuntu/Debian/Arch）开发者Sing-box与Mihomo内核命令行部署指南：含GitHub官方下载、systemd守护进程、Docker/Git/APT代理加速与6项FAQ。
+updatedAt: "2026-12-07"
+---
+
+import BriefingPickCard from '../../components/BriefingPickCard.astro';
+
+## 一、Linux 桌面与服务器内核选型与官方下载
+
+在 Ubuntu、Debian、Fedora 或 Arch Linux 环境下，桌面用户可以直接使用 Clash Verge Rev 的 `.deb` / `.AppImage` 图形端；而无头服务器（Headless Server）或极客开发者更推荐直接部署轻量级的 **Mihomo** 或 **Sing-box** 命令行内核：
+
+- **Mihomo（原 Clash.Meta）官方下载**：[Mihomo Releases (GitHub)](https://github.com/MetaCubeX/mihomo/releases)
+- **Sing-box 官方下载**：[sing-box Releases (GitHub)](https://github.com/SagerNet/sing-box/releases)
+- **Linux 图形端 Clash Verge Rev**：[Clash Verge Rev Releases (GitHub)](https://github.com/clash-verge-rev/clash-verge-rev/releases)
+
+## 二、推荐开发者高频使用的高速 IPLC 专线
+
+远程拉取 Docker 镜像、HuggingFace 模型权重以及高频调用海外 API，对吞吐量与零丢包要求极高，推荐优先选择全 IPLC 内网专线：
+
+<BriefingPickCard
+  issuerCode="jilianyun"
+  note="全 IPLC 内网专线接入，最高 2.5Gbps 峰值带宽，全节点 1x 倍率且不限设备，适合 Linux 研发与大文件拉取。"
+/>
+
+## 三、部署 Mihomo 为 systemd 后台常驻服务
+
+以 Ubuntu/Debian `amd64` 为例，解压下载的二进制文件至 `/usr/local/bin/mihomo` 并赋予执行权限：
+
+```bash
+sudo chmod +x /usr/local/bin/mihomo
+sudo mkdir -p /etc/mihomo
+# 拉取服务商订阅配置
+sudo curl -L "你的Clash订阅链接" -o /etc/mihomo/config.yaml
+```
+
+随后创建 `/etc/systemd/system/mihomo.service`：
+
+```ini
+[Unit]
+Description=Mihomo Proxy Daemon
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/mihomo -d /etc/mihomo
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
+```
+
+执行 `sudo systemctl enable --now mihomo` 即可开机自启，并通过 `sudo systemctl status mihomo` 查看运行状态。
+
+## 四、配置 Shell、Git、APT 与 Docker 代理加速
+
+在 `~/.bashrc` 或 `~/.zshrc` 中添加 `http_proxy` 与 `https_proxy` 环境变量即可覆盖 `curl`、`wget`、`pip`、`npm` 与 `git`。对于 Docker 拉取镜像，需在 `/etc/systemd/system/docker.service.d/http-proxy.conf` 中单独配置：
+
+```ini
+[Service]
+Environment="HTTP_PROXY=http://127.0.0.1:7890"
+Environment="HTTPS_PROXY=http://127.0.0.1:7890"
+Environment="NO_PROXY=localhost,127.0.0.1"
+```
+
+保存后执行 `sudo systemctl daemon-reload && sudo systemctl restart docker` 即可全速拉取镜像。
+
+## 五、通过 Web 面板（MetaCubeXD）远程可视化切换节点
+
+在 `/etc/mihomo/config.yaml` 中开启 `external-controller: 0.0.0.0:9090` 并设置 `secret` 鉴权密码，随后即可在本地浏览器打开开源 Web 面板远程测速与切换节点，无需频繁 SSH 登录修改配置。更多架构可参考 [研发 IPLC 双活组合](/combo/dev-iplc-zero-loss) 与 [OpenWrt 软路由教程](/handbook/openwrt-router-guide)。
+
+## 六、Linux 代理配置高频常见问题（FAQ）
+
+1. **Q：`systemctl start mihomo` 启动失败，如何排查报错？**
+   A：运行 `journalctl -u mihomo -n 50 --no-pager` 查看详细日志，常见原因是 `config.yaml` 缩进错误或 7890 端口已被占用。
+2. **Q：为什么配置了环境变量后 `sudo apt update` 依然不走代理？**
+   A：`sudo` 默认会重置环境变量。请使用 `sudo -E apt update`，或在 `/etc/apt/apt.conf.d/99proxy` 中永久写入 `Acquire::http::Proxy "http://127.0.0.1:7890/";`。
+3. **Q：如何定时自动更新 Linux 服务器上的订阅配置？**
+   A：可通过 `crontab -e` 添加每周定时 `curl` 拉取脚本并执行 `systemctl restart mihomo`。
+4. **Q：Linux 桌面端开启 TUN 模式需要什么权限？**
+   A：需要 `CAP_NET_ADMIN` 权限，使用 `systemd` root 服务运行或通过 `setcap` 授权即可自动创建虚拟网卡。
+5. **Q：局域网内其他电脑可以共享 Linux 主机的代理吗？**
+   A：在配置中设置 `allow-lan: true` 并放行防火墙 `7890` 端口，局域网设备填入该 Linux 主机 IP 即可共享。
+6. **Q：下载 HuggingFace 大模型权重怕跑超月度流量怎么办？**
+   A：建议在 [全库 15 家精算总账单](/#ledger-board) 中挑选大流量档位（如 1TB–2TB 商业版），或搭配不限时按量包分流。

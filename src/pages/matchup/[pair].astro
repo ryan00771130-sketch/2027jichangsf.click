@@ -1,0 +1,211 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import {
+  HANDBOOK_ARTICLES,
+  LEDGER_ISSUERS,
+  MATCHUP_PAIRS,
+  type LedgerIssuer,
+} from '../../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../../components/BriefingSeoMeta.astro';
+
+export function getStaticPaths() {
+  const paths: Array<{
+    params: { pair: string };
+    props: { left: LedgerIssuer; right: LedgerIssuer };
+  }> = [];
+  const seen = new Set<string>();
+
+  for (const m of MATCHUP_PAIRS) {
+    const left = LEDGER_ISSUERS.find((i) => i.issuerCode === m.leftCode);
+    const right = LEDGER_ISSUERS.find((i) => i.issuerCode === m.rightCode);
+    if (left && right && !seen.has(m.pairSlug)) {
+      seen.add(m.pairSlug);
+      paths.push({ params: { pair: m.pairSlug }, props: { left, right } });
+    }
+  }
+
+  // 聚焦前 6 家 Core-A 核心机构两两组合（15 组）+ 精选对比，确保高搜索意图与抓取配额聚焦
+  const coreSix = LEDGER_ISSUERS.slice(0, 6);
+  for (let i = 0; i < coreSix.length; i += 1) {
+    for (let j = i + 1; j < coreSix.length; j += 1) {
+      const pairItems = [coreSix[i], coreSix[j]].sort((a, b) =>
+        a.issuerCode.localeCompare(b.issuerCode)
+      );
+      const slug = `${pairItems[0].issuerCode}-vs-${pairItems[1].issuerCode}`;
+      if (!seen.has(slug)) {
+        seen.add(slug);
+        paths.push({
+          params: { pair: slug },
+          props: { left: pairItems[0], right: pairItems[1] },
+        });
+      }
+    }
+  }
+
+  return paths;
+}
+
+interface Props {
+  left: LedgerIssuer;
+  right: LedgerIssuer;
+}
+
+const { left, right } = Astro.props;
+const winner = left.compositeIndex >= right.compositeIndex ? left : right;
+const cheaperMonthly = left.starterMonthlyRmb <= right.starterMonthlyRmb ? left : right;
+
+const pageTitle = `2027 ${left.entityTitle} vs ${right.entityTitle} 哪个好？专线资费、晚高峰延迟与优惠码对比 | 机场试飞`;
+const pageDescription = `2027年${left.entityTitle}（${left.infraLink}，月付¥${left.starterMonthlyRmb}，指数${left.compositeIndex}）与${right.entityTitle}（${right.infraLink}，月付¥${right.starterMonthlyRmb}，指数${right.compositeIndex}）8维深度对比：详析晚高峰延迟、百元年付档位、不限时流量包、专属优惠码、不限设备数及ChatGPT/Claude解锁表现，助您精准决策。`;
+
+const matchupFaqs = [
+  {
+    q: `${left.entityTitle} 和 ${right.entityTitle} 综合来看哪家更值得选？`,
+    a: `从综合精算指数看，${winner.entityTitle} 以 ${winner.compositeIndex} 分领先；若您更看重更低的月付尝鲜门槛，${cheaperMonthly.entityTitle}（月付 ¥${cheaperMonthly.starterMonthlyRmb} 起）更具价格优势。`,
+  },
+  {
+    q: `两家机场在晚高峰延迟和协议支持上有什么核心区别？`,
+    a: `${left.entityTitle} 采用 ${left.infraDetail}（晚高峰约 ${left.peakLatencyMs}ms，协议：${left.cipherProtocols.join('/')}）；${right.entityTitle} 采用 ${right.infraDetail}（晚高峰约 ${right.peakLatencyMs}ms，协议：${right.cipherProtocols.join('/')}），两者均不限制设备数。`,
+  },
+  {
+    q: `可以把 ${left.entityTitle} 和 ${right.entityTitle} 一起买来做主备双线吗？`,
+    a: `完全可以。建议以综合指数更高的 ${winner.entityTitle} 作为日常主力，另一家选择百元内年付特惠档或一次性不限时流量包作为防失联备线。`,
+  },
+];
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: matchupFaqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: { '@type': 'Answer', text: f.a },
+    })),
+  },
+];
+---
+
+<BriefingLayout
+  title={pageTitle}
+  description={pageDescription}
+  activeChannel="matchup"
+  canonicalPath={`/matchup/${Astro.params.pair}`}
+  schemas={schemas}
+>
+  <BriefingBreadcrumb
+    items={[
+      { label: '双边对比', href: '/matchup/shenxing-jiasu-vs-dalaoyun' },
+      { label: `${left.entityTitle} vs ${right.entityTitle}` },
+    ]}
+  />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">HEAD-TO-HEAD ACTUARIAL MATCHUP · 2027</span>
+    <h1 data-brief="hero-title">{left.entityTitle} vs {right.entityTitle}：2027 资费与专线架构深度对比</h1>
+    <p data-brief="hero-summary">
+      综合精算结论：<strong>{winner.entityTitle}</strong> 在综合指数上以 {winner.compositeIndex} 分领先；
+      月付门槛方面 <strong>{cheaperMonthly.entityTitle}</strong> 低至 ¥{cheaperMonthly.starterMonthlyRmb}/月。下方为您呈现完整 8 维参数对账单。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-ledger="wrap">
+      <table data-ledger="table">
+        <thead>
+          <tr>
+            <th>精算维度</th>
+            <th>{left.entityTitle}</th>
+            <th>{right.entityTitle}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-ledger="row">
+            <td><strong>评级梯队 / 综合指数</strong></td>
+            <td data-ledger="metric">{left.ratingTier} · {left.compositeIndex}</td>
+            <td data-ledger="metric">{right.ratingTier} · {right.compositeIndex}</td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>开业时间 / 设备数</strong></td>
+            <td data-ledger="metric">{left.foundedMonth} · {left.devicePolicy}</td>
+            <td data-ledger="metric">{right.foundedMonth} · {right.devicePolicy}</td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>底层链路 / 晚高峰延迟</strong></td>
+            <td data-ledger="metric">{left.infraDetail} · {left.peakLatencyMs}ms</td>
+            <td data-ledger="metric">{right.infraDetail} · {right.peakLatencyMs}ms</td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>月付门槛 / 年付月均</strong></td>
+            <td data-ledger="metric">¥{left.starterMonthlyRmb} / ¥{left.annualizedRmb}</td>
+            <td data-ledger="metric">¥{right.starterMonthlyRmb} / ¥{right.annualizedRmb}</td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>支持协议 / iOS识别码</strong></td>
+            <td>{left.cipherProtocols.join(' / ')} {left.iosCode ? `· ${left.iosCode}` : ''}</td>
+            <td>{right.cipherProtocols.join(' / ')} {right.iosCode ? `· ${right.iosCode}` : ''}</td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>不限时流量包 / AI 解锁</strong></td>
+            <td>{left.supportsUnlimitedTime ? '支持不限时' : '周期制'} · AI 全解锁</td>
+            <td>{right.supportsUnlimitedTime ? '支持不限时' : '周期制'} · AI 全解锁</td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>专属优惠码</strong></td>
+            <td>
+              <button type="button" data-voucher="box" data-js="copy-voucher" data-code={left.promoPasscode} data-label={left.entityTitle}>
+                <span data-voucher="code">{left.promoPasscode} ({left.passcodeBenefit})</span>
+                <span data-voucher="action">复制</span>
+              </button>
+            </td>
+            <td>
+              <button type="button" data-voucher="box" data-js="copy-voucher" data-code={right.promoPasscode} data-label={right.entityTitle}>
+                <span data-voucher="code">{right.promoPasscode} ({right.passcodeBenefit})</span>
+                <span data-voucher="action">复制</span>
+              </button>
+            </td>
+          </tr>
+          <tr data-ledger="row">
+            <td><strong>深度评测与直达</strong></td>
+            <td>
+              <a href={`/brief/${left.issuerCode}`} style="color:var(--burgundy-core);font-weight:700;margin-right:0.75rem;">评测档案</a>
+              <a href={left.targetPortal} target="_blank" rel="noopener noreferrer nofollow" style="font-weight:700;">官网↗</a>
+            </td>
+            <td>
+              <a href={`/brief/${right.issuerCode}`} style="color:var(--burgundy-core);font-weight:700;margin-right:0.75rem;">评测档案</a>
+              <a href={right.targetPortal} target="_blank" rel="noopener noreferrer nofollow" style="font-weight:700;">官网↗</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">双边选型常见问题（FAQ）</h2>
+    </div>
+    <div data-brief="featured-grid">
+      {matchupFaqs.map((faq) => (
+        <article data-brief="card">
+          <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>
+          <p style="font-size:0.84rem;color:var(--ink-secondary);">{faq.a}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">延伸阅读：全操作系统客户端教程</h2>
+    </div>
+    <div data-brief="topic-wall">
+      {HANDBOOK_ARTICLES.map((doc) => (
+        <a href={`/handbook/${doc.slug}`} data-brief="topic-tile">
+          <span>[{doc.osLabel}] 配置教程</span>
+          <span>→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

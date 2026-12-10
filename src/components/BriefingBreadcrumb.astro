@@ -1,0 +1,43 @@
+---
+import { BRIEFING_EDITION } from '../briefing/ledger-index';
+
+export interface CrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: CrumbItem[];
+}
+
+const { items } = Astro.props;
+const allItems: CrumbItem[] = [{ label: '研报总览', href: '/' }, ...items];
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: allItems.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, BRIEFING_EDITION.siteDomain).toString() } : {}),
+  })),
+};
+---
+
+<nav data-brief="breadcrumb" aria-label="当前位置">
+  <ol data-brief="breadcrumb-list">
+    {allItems.map((item, index) => (
+      <li data-brief="breadcrumb-item">
+        {index > 0 && <span data-brief="breadcrumb-sep" aria-hidden="true">/</span>}
+        {item.href && index < allItems.length - 1 ? (
+          <a href={item.href} data-brief="breadcrumb-link">{item.label}</a>
+        ) : (
+          <span aria-current="page" data-brief="breadcrumb-current">{item.label}</span>
+        )}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />

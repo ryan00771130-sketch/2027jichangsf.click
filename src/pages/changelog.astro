@@ -1,0 +1,108 @@
+---
+import BriefingBreadcrumb from '../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../layouts/BriefingLayout.astro';
+import { BRIEFING_EDITION, HANDBOOK_ARTICLES, LEDGER_ISSUERS } from '../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../components/BriefingSeoMeta.astro';
+
+const LOG_ENTRIES = [
+  {
+    date: '2026-12-07',
+    tag: '全库基准核验',
+    title: 'VOL.2027 年度基准校准：15 家专线机构 92 档资费全量复核',
+    items: [
+      '确认神行加速（#1）年付特惠 ¥96/年、8 折券 sx0077、iOS 识别码 sxjs 与 100G–555G 不限时包全部有效。',
+      '确认大佬云（#2）年付活动包 ¥96/年、月付 8 折券 dly88 与 200G/500G 随心不限时包状态正常。',
+      '同步更新环球梯（HQ66 / hqt）、闪电鼠（sd88 / sds）、云界线（yjx888 / yjx）、榴莲云（ll88 / lly）全档位资费表。',
+      '收录极连云（#7 全 IPLC 2.5Gbps）与光速云（#8 致敬斯诺克 147 永久 C 套餐），并完成飞V、闪跃、灵动云、梯子云、幕光加速、隐形人、浪网 7 家核验。',
+    ],
+  },
+  {
+    date: '2026-11-18',
+    tag: '客户端实务更新',
+    title: '发布 6 大全操作系统客户端配置手册（Windows / macOS / iOS / Android / Linux / OpenWrt）',
+    items: [
+      '全面迁移至开源 Mihomo（Clash Verge Rev / FlClash）与 Sing-box 现代内核生态。',
+      '新增 ChatGPT / Claude / Gemini 独立 AI 策略组防风控配置规范与 OpenWrt Fake-IP 防污染指南。',
+    ],
+  },
+  {
+    date: '2026-10-05',
+    tag: '架构与安全升级',
+    title: '全站升级 Cloudflare Pages 302 跳转封装、HSTS 安全头与 llms.txt 发现规范',
+    items: [
+      '所有官网直达链接统一收口至 /go/<issuerCode> 302 跳转，robots.txt 屏蔽跳转路径抓取。',
+      '上线 llms.txt 与全站 JSON-LD 结构化校验（ItemList / Review / FAQPage / Article / BreadcrumbList）。',
+    ],
+  },
+];
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: '2026-2027 机场资费、优惠码与晚高峰核验更新日志',
+    description: '记录机场试飞精算团队对15家IEPL/IPLC专线服务商的周期性资费复核、优惠券核验与客户端教程更新历史。',
+    dateModified: BRIEFING_EDITION.calibratedAt,
+    author: {
+      '@type': 'Organization',
+      name: BRIEFING_EDITION.siteName,
+    },
+  },
+];
+---
+
+<BriefingLayout
+  title="核验更新日志：2026-2027 机场资费、8折优惠码与专线状态追踪 | 机场试飞"
+  description="机场试飞2027精算研报官方核验日志：持续追踪神行加速、大佬云、环球梯、极连云、光速云等15家IEPL/IPLC专线的套餐价格变动、8折优惠券有效性、iOS识别码及客户端教程更新记录。"
+  activeChannel="overview"
+  canonicalPath="/changelog"
+  schemas={schemas}
+>
+  <BriefingBreadcrumb items={[{ label: '资费与优惠码核验日志' }]} />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">VERIFICATION CHANGELOG · 最新基准 {BRIEFING_EDITION.calibratedAt}</span>
+    <h1 data-brief="hero-title">2026–2027 资费、优惠码与专线状态核验日志</h1>
+    <p data-brief="hero-summary">
+      本页面按时间倒序记录本站精算团队对全库 15 家服务商资费档位、8 折/6 折优惠券、iOS 识别码及 6 大系统客户端教程的历次人工复核记录，确保每一份研报均可追溯。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div style="display:flex;flex-direction:column;gap:1.25rem;">
+      {LOG_ENTRIES.map((log) => (
+        <article data-brief="card">
+          <div data-brief="card-head">
+            <div>
+              <span data-brief="section-kicker" data-ui="numeric">{log.date} · {log.tag}</span>
+              <h2 data-brief="card-title" style="margin-top:0.2rem;">{log.title}</h2>
+            </div>
+          </div>
+          <ul style="padding-left:1.25rem;list-style:disc;color:var(--ink-secondary);font-size:0.88rem;display:flex;flex-direction:column;gap:0.4rem;">
+            {log.items.map((line) => <li>{line}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">快速查阅最新核验档案与方法论</h2>
+    </div>
+    <div data-brief="topic-wall">
+      <a href="/about" data-brief="topic-tile"><span>精算方法论与声明</span><span>→</span></a>
+      <a href="/" data-brief="topic-tile"><span>2027 研报总览首页</span><span>→</span></a>
+      {LEDGER_ISSUERS.slice(0, 4).map((i) => (
+        <a href={`/brief/${i.issuerCode}`} data-brief="topic-tile">
+          <span>{i.entityTitle} 评测</span><span>→</span>
+        </a>
+      ))}
+      {HANDBOOK_ARTICLES.slice(0, 2).map((h) => (
+        <a href={`/handbook/${h.slug}`} data-brief="topic-tile">
+          <span>[{h.osLabel}] 教程</span><span>→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

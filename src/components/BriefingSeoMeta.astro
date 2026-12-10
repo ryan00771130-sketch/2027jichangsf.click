@@ -1,0 +1,38 @@
+---
+import { BRIEFING_EDITION } from '../briefing/ledger-index';
+
+export interface SeoSchemaPayload {
+  '@context': 'https://schema.org';
+  '@type': 'ItemList' | 'FAQPage' | 'Review' | 'Article' | 'WebSite';
+  [key: string]: unknown;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  schemas?: SeoSchemaPayload[];
+}
+
+const { title, description, canonicalPath = Astro.url.pathname, schemas = [] } = Astro.props;
+const fullTitle = title.includes('机场试飞') ? title : `${title} | ${BRIEFING_EDITION.siteName}`;
+const canonicalUrl = new URL(canonicalPath, BRIEFING_EDITION.siteDomain).toString();
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonicalUrl} />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonicalUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+
+{schemas.map((schema) => (
+  <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+))}

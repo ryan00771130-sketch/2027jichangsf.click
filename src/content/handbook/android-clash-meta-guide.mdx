@@ -1,0 +1,64 @@
+---
+title: Android 安卓 Clash Meta（FlClash / v2rayNG）订阅导入与省电防杀后台教程
+category: Android 教程
+readMinutes: 7
+summary: 2027年Android安卓手机FlClash与v2rayNG开源客户端官方下载、订阅导入、分应用代理绕过国内银行视频App、5G弱网优化与后台保活设置及6项FAQ。
+updatedAt: "2026-12-07"
+---
+
+import BriefingPickCard from '../../components/BriefingPickCard.astro';
+
+## 一、Android 安卓主流开源客户端官方下载
+
+安卓平台生态开放，强烈建议只从 GitHub 官方开源仓库下载客户端，避免使用第三方魔改版带来隐私风险：
+
+- **FlClash（推荐，支持 Mihomo 全协议与现代 UI）**：[FlClash Releases (GitHub)](https://github.com/chen08209/FlClash/releases)
+- **v2rayNG（轻量极简，老牌稳定）**：[v2rayNG Releases (GitHub)](https://github.com/2dust/v2rayNG/releases)
+
+绝大多数现代安卓手机请下载文件名包含 `arm64-v8a.apk` 的安装包；极少数老旧机型选择 `armeabi-v7a.apk`。
+
+## 二、推荐安卓端高性价比 IEPL 专线
+
+<BriefingPickCard
+  issuerCode="shandianshu"
+  note="支持 VLESS / Shadowsocks 双协议，¥96/年限时钜惠小包，月付 ¥19.88 起叠加 8 折券 sd88，安卓端流畅省电。"
+/>
+
+## 三、一键导入订阅与规则模式启用
+
+1. 在手机浏览器登录服务商用户中心，点击「复制 Clash 订阅」或「复制通用订阅」。
+2. 打开 FlClash，进入「配置（Profiles）」点击右下角 `+` 号，选择「通过 URL 导入」，粘贴链接并保存。
+3. 选中导入的配置，确保顶部运行模式为 **「规则（Rule）」**，点击首页开关并同意系统弹出的「VPN 连接请求」即可完成接入。
+
+## 四、分应用代理（绕过国内银行、网约车与视频 App）
+
+安卓端独有的杀手级功能是 **「分应用代理（Per-App Proxy）」**。在 FlClash 或 v2rayNG 的设置中开启「绕过模式（黑名单）」，将以下应用加入直连白名单：
+
+- 国内手机银行、云闪付、支付宝、微信支付（避免异地 IP 触发风控或转账失败）
+- 抖音、B站、网易云音乐、高德/百度地图（节省海外专线流量并降低延迟）
+- 系统更新与国内应用商店
+
+## 五、国产 ROM（小米 / 华为 / OPPO / vivo）后台防杀与省电设置
+
+国产安卓系统默认会在锁屏 10 分钟后清理后台 VPN 进程，导致海外消息（Telegram / Gmail / WhatsApp）收不到推送。请按以下三步锁定后台：
+
+1. 在多任务界面将 FlClash / v2rayNG **下拉加锁**。
+2. 进入「手机设置 → 应用管理 → 电池/耗电保护」，将其设为 **「无限制 / 允许后台高耗电」**。
+3. 开启「允许自启动」与「关联启动」，即可实现全天候稳定保活。
+
+延伸阅读：[iOS 小火箭教程](/handbook/ios-shadowrocket-guide)、[Windows 教程](/handbook/windows-clash-verge-guide) 与 [百元内年付精算榜](/index-rank/annual-under-100)。
+
+## 六、Android 客户端高频常见问题（FAQ）
+
+1. **Q：安装 APK 时手机提示「高风险应用」或拦截安装怎么办？**
+   A：这是国产系统对非自带应用商店开源软件的常规提示，确认安装包来自上述 GitHub 官方仓库后，选择「继续安装」或暂时关闭「纯净模式」即可。
+2. **Q：开启代理后手机状态栏有钥匙图标，但无法打开 Google？**
+   A：请进入「代理」页面点击延迟测试，手动切换一个绿色低延迟节点（避免选中倍率维护或超时节点）。
+3. **Q：v2rayNG 和 FlClash 应该选哪一个？**
+   A：如果您需要精细的国内外规则分流和 AI 策略组，优先选 FlClash；如果追求极致省电和极简操作，选 v2rayNG。
+4. **Q：为什么连接代理后微信发图片变慢？**
+   A：请按本文第四节将微信加入「分应用代理」的绕过列表，让微信直接走本地宽带/5G。
+5. **Q：切换 Wi-Fi 到 5G 后断流需要手动重启吗？**
+   A：FlClash 支持自动重连；若遇运营商 IP 变更导致卡顿，在通知栏快捷开关点一下重连即可。
+6. **Q：安卓手机可以同时开双线主备吗？**
+   A：可以，在配置栏同时导入主力与备用不限时包订阅，主力波动时 2 秒手动切换即可。

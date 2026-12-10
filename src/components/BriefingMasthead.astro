@@ -1,0 +1,232 @@
+---
+import {
+  BRIEFING_EDITION,
+  COMBO_STRATEGIES,
+  HANDBOOK_ARTICLES,
+  LEDGER_ISSUERS,
+  TICKER_TOPICS,
+} from '../briefing/ledger-index';
+
+interface Props {
+  activeChannel?: 'overview' | 'rank' | 'brief' | 'combo' | 'matchup' | 'voucher' | 'handbook';
+}
+
+const { activeChannel = 'overview' } = Astro.props;
+
+const CHANNELS = [
+  { key: 'overview', label: '研报总览', href: '/' },
+  { key: 'rank', label: '指数排行榜', href: '/index-rank/under-20-primary' },
+  { key: 'brief', label: '机构档案', href: '/brief/shenxing-jiasu' },
+  { key: 'combo', label: '主备组合方案', href: '/combo/office-dual-iepl' },
+  { key: 'matchup', label: '双边对比', href: '/matchup/shenxing-jiasu-vs-dalaoyun' },
+  { key: 'voucher', label: '优惠券库', href: '/#ledger-board' },
+  { key: 'handbook', label: '全系统教程', href: '/handbook/windows-clash-verge-guide' },
+] as const;
+
+const searchIndex = [
+  ...LEDGER_ISSUERS.map((item) => ({
+    kind: '机构档案',
+    title: `${item.entityTitle}（${item.ratingTier}）`,
+    meta: `${item.infraLink} · 月付 ¥${item.starterMonthlyRmb} · 优惠码 ${item.promoPasscode}（${item.passcodeBenefit}）`,
+    href: `/brief/${item.issuerCode}`,
+    keywords: `${item.entityTitle} ${item.issuerCode} ${item.promoPasscode} ${item.infraLink} ${item.ratingTier} ${item.cipherProtocols.join(' ')}`,
+  })),
+  ...COMBO_STRATEGIES.map((combo) => ({
+    kind: '主备组合',
+    title: combo.title,
+    meta: `${combo.subtitle} · 折合 ¥${combo.monthlyBudgetRmb}/月`,
+    href: `/combo/${combo.strategySlug}`,
+    keywords: `${combo.title} ${combo.subtitle} ${combo.targetAudience}`,
+  })),
+  ...HANDBOOK_ARTICLES.map((doc) => ({
+    kind: '实务手册',
+    title: doc.title,
+    meta: `${doc.category} · 约 ${doc.readMinutes} 分钟阅读`,
+    href: `/handbook/${doc.slug}`,
+    keywords: `${doc.title} ${doc.category} ${doc.summary}`,
+  })),
+];
+---
+
+<header data-brief="masthead">
+  <!-- 第一层：刊号元数据条 + ⌘K 全局站内检索触发器 -->
+  <div data-brief="edition-bar">
+    <div data-brief="shell" data-brief-row="edition">
+      <div data-brief="edition-inner">
+        <p data-brief="edition-meta" data-ui="numeric">
+          <span data-brief="edition-vol">{BRIEFING_EDITION.volume}</span>
+          <span aria-hidden="true">·</span>
+          <span>基准校准 <time datetime={BRIEFING_EDITION.calibratedAt}>{BRIEFING_EDITION.calibratedAt}</time></span>
+          <span aria-hidden="true">·</span>
+          <span>纳管 {BRIEFING_EDITION.issuerCount} 家 / {BRIEFING_EDITION.tariffCount} 档</span>
+        </p>
+
+        <button
+          type="button"
+          data-brief="search-trigger"
+          data-js="open-search"
+          aria-label="打开全站检索弹窗"
+        >
+          <span>检索品牌 / 优惠码 / 方案</span>
+          <kbd data-brief="kbd">⌘K</kbd>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第二层：主刊名 + 7 大核心频道导航 -->
+  <div data-brief="brand-bar">
+    <div data-brief="shell">
+      <div data-brief="brand-inner">
+        <a href="/" data-brief="brand-mark" aria-label={BRIEFING_EDITION.siteName}>
+          <span data-brief="brand-seal" aria-hidden="true">试</span>
+          <span data-brief="brand-stack">
+            <strong data-brief="brand-title">{BRIEFING_EDITION.siteName}</strong>
+            <span data-brief="brand-sub">{BRIEFING_EDITION.siteEn}</span>
+          </span>
+        </a>
+
+        <nav data-brief="channel-nav" aria-label="主频道导航">
+          {CHANNELS.map((ch) => (
+            <a
+              href={ch.href}
+              data-brief="channel-link"
+              data-active={activeChannel === ch.key ? 'true' : 'false'}
+              aria-current={activeChannel === ch.key ? 'page' : undefined}
+            >
+              {ch.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- 第三层：细线分隔长尾专题快链条（横向可滚动） -->
+  <div data-brief="ticker-bar">
+    <div data-brief="shell">
+      <div data-brief="ticker-inner">
+        <span data-brief="ticker-label">高频专题</span>
+        <nav data-brief="ticker-list" aria-label="长尾专题快捷入口">
+          {TICKER_TOPICS.map((topic) => (
+            <a href={topic.href} data-brief="ticker-link">
+              {topic.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 全局 ⌘K 站内检索弹窗 -->
+<div
+  data-brief="search-modal"
+  data-js="search-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-label="站内研报与优惠码检索"
+  hidden
+>
+  <div data-brief="search-dialog">
+    <div data-brief="search-head">
+      <input
+        type="search"
+        data-brief="search-input"
+        data-js="search-input"
+        placeholder="输入品牌名、优惠码（如 SF2027A）、IEPL、主备或小火箭..."
+        autocomplete="off"
+      />
+      <button type="button" data-brief="search-close" data-js="close-search">
+        ESC
+      </button>
+    </div>
+    <div data-brief="search-results" data-js="search-results" role="listbox"></div>
+  </div>
+</div>
+
+<script type="application/json" data-js="search-payload" set:html={JSON.stringify(searchIndex)} />
+
+<script>
+  (() => {
+    const modal = document.querySelector<HTMLElement>('[data-js="search-modal"]');
+    const openBtn = document.querySelector<HTMLButtonElement>('[data-js="open-search"]');
+    const closeBtn = document.querySelector<HTMLButtonElement>('[data-js="close-search"]');
+    const input = document.querySelector<HTMLInputElement>('[data-js="search-input"]');
+    const resultsBox = document.querySelector<HTMLElement>('[data-js="search-results"]');
+    const payloadEl = document.querySelector<HTMLScriptElement>('[data-js="search-payload"]');
+
+    if (!modal || !input || !resultsBox || !payloadEl) return;
+
+    interface SearchEntry {
+      kind: string;
+      title: string;
+      meta: string;
+      href: string;
+      keywords: string;
+    }
+
+    const entries: SearchEntry[] = JSON.parse(payloadEl.textContent || '[]');
+
+    const renderList = (query: string) => {
+      const q = query.trim().toLowerCase();
+      const matched = q
+        ? entries.filter(
+            (item) =>
+              item.title.toLowerCase().includes(q) ||
+              item.meta.toLowerCase().includes(q) ||
+              item.keywords.toLowerCase().includes(q)
+          )
+        : entries.slice(0, 10);
+
+      if (matched.length === 0) {
+        resultsBox.innerHTML =
+          '<p style="padding:1.25rem;text-align:center;color:var(--ink-muted);font-size:0.86rem;">未匹配到相关机构、优惠码或实务手册</p>';
+        return;
+      }
+
+      resultsBox.innerHTML = matched
+        .slice(0, 16)
+        .map(
+          (item) => `
+          <a href="${item.href}" data-brief="search-item" role="option">
+            <div>
+              <div data-brief="search-item-title">${item.title}</div>
+              <div data-brief="search-item-meta">${item.meta}</div>
+            </div>
+            <span data-brief="search-tag">${item.kind}</span>
+          </a>
+        `
+        )
+        .join('');
+    };
+
+    const openModal = () => {
+      modal.hidden = false;
+      renderList(input.value);
+      window.setTimeout(() => input.focus(), 10);
+    };
+
+    const closeModal = () => {
+      modal.hidden = true;
+    };
+
+    openBtn?.addEventListener('click', openModal);
+    closeBtn?.addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+
+    input.addEventListener('input', () => renderList(input.value));
+
+    window.addEventListener('keydown', (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (modal.hidden) openModal();
+        else closeModal();
+      } else if (event.key === 'Escape' && !modal.hidden) {
+        closeModal();
+      }
+    });
+  })();
+</script>

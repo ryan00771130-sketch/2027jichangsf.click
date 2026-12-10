@@ -1,0 +1,66 @@
+---
+title: macOS（Apple Silicon / Intel）Clash Verge 与 Sing-box 配置实务教程
+category: macOS 教程
+readMinutes: 8
+summary: 2027年macOS苹果电脑（M1/M2/M3/M4及Intel）Clash Verge Rev与Sing-box完整配置指南：含官方下载、增强TUN授权、终端代理变量、双线容灾与6大FAQ。
+updatedAt: "2026-12-07"
+---
+
+import BriefingPickCard from '../../components/BriefingPickCard.astro';
+
+## 一、macOS 客户端下载与芯片架构选择
+
+在 macOS 系统中，Apple Silicon（M1/M2/M3/M4 系列）与 Intel 芯片的安装包相互独立，请务必按本机架构下载对应 `.dmg` 镜像以获得原生性能与极低续航损耗：
+
+- **Clash Verge Rev 官方下载**：[Clash Verge Rev Releases (GitHub)](https://github.com/clash-verge-rev/clash-verge-rev/releases)（M 芯片选 `aarch64.dmg`，Intel 选 `x64.dmg`）
+- **Sing-box 官方 App Store / GitHub**：[sing-box Releases (GitHub)](https://github.com/SagerNet/sing-box/releases)
+
+若首次打开提示「无法验证开发者」或「已损坏」，请在终端执行 `xattr -cr "/Applications/Clash Verge.app"` 移除隔离属性，或在「系统设置 → 隐私与安全性」中点击「仍要打开」。
+
+## 二、选择高稳健 IEPL 专线并导入订阅
+
+macOS 用户大多以代码开发、学术科研与 AI 创作为核心场景，对晚高峰丢包与延迟极为敏感。推荐优先配置 **大佬云** 或 **神行加速** 的 IEPL 专线：
+
+<BriefingPickCard
+  issuerCode="dalaoyun"
+  note="2024年7月开业老牌 IEPL 专线，年付活动包 ¥96/年，月付 ¥19.99 起叠加 8 折券 dly88，全端不限设备。"
+/>
+
+在服务商后台复制 Clash 订阅链接，打开 Clash Verge Rev 进入「订阅」栏粘贴导入，等待状态变为绿色后点击激活。
+
+## 三、开启系统代理与 macOS 增强模式（TUN）
+
+在 macOS 上，仅开启「系统代理」只能接管 Safari、Chrome、Mail 等原生遵循系统代理的应用。如果您使用 iTerm2、Warp、Homebrew、Docker Desktop 或 Cursor IDE，强烈建议启用 **TUN 模式**：
+
+1. 进入 Clash Verge Rev「设置」页面，点击「服务模式」旁的安装按钮并输入 Mac 开机密码完成系统授权。
+2. 打开「TUN 模式」开关，此时系统会在后台创建 `utun` 虚拟网卡，自动接管所有 TCP/UDP 流量与 DNS 解析，彻底消除 DNS 污染。
+
+## 四、macOS 终端（Zsh / Bash）快捷代理别名配置
+
+若您平时习惯只开系统代理（关闭 TUN 以节省电量），可在 `~/.zshrc` 中加入以下快捷函数，随时在终端一键开关代理：
+
+```bash
+alias proxy='export https_proxy=http://127.0.0.1:7897 http_proxy=http://127.0.0.1:7897 all_proxy=socks5://127.0.0.1:7897'
+alias unproxy='unset https_proxy http_proxy all_proxy'
+```
+
+执行 `source ~/.zshrc` 后，在需要 `brew install`、`git clone` 或调用 Claude Code 时输入 `proxy` 即可秒级加速。
+
+## 五、多设备协同与 AI 节点防风控策略
+
+得益于本站纳管机构均不限制设备数，您可以在 Mac、iPhone 与 iPad 上共用同一份订阅。建议在 macOS 端将 `OpenAI / Claude` 策略组固定在日本或美国节点，与手机端保持同一落地地区，避免跨区并发登录触发账号风控。您也可以查阅 [iOS 小火箭教程](/handbook/ios-shadowrocket-guide) 与 [20元内主力榜单](/index-rank/under-20-primary) 完成全生态协同。
+
+## 六、macOS 代理配置高频常见问题（FAQ）
+
+1. **Q：Mac 睡眠唤醒后出现短暂断网怎么办？**
+   A：在 Clash Verge Rev 设置中关闭再重新开启一次「TUN 模式」，或在「内核设置」中开启 Fake-IP 模式即可大幅减少休眠重连耗时。
+2. **Q：开启代理后 AirDrop（隔空投送）或局域网打印机无法使用？**
+   A：请确保规则列表中包含 `192.168.0.0/16`、`10.0.0.0/8` 与 `*.local` 直连（DIRECT），并在设置中勾选「忽略局域网地址」。
+3. **Q：Homebrew 更新公式库非常慢如何处理？**
+   A：开启 TUN 模式，或在终端先执行上文配置的 `proxy` 命令后再运行 `brew update`。
+4. **Q：macOS 提示端口 7897 被占用怎么排查？**
+   A：在终端运行 `lsof -i :7897` 查看占用进程，或在 Clash 设置中将混合端口修改为 `7899` 等空闲端口。
+5. **Q：M 系列芯片 Mac 跑代理软件发热严重吗？**
+   A：原生 `aarch64` 版本的 Clash Verge Rev / Mihomo 内核在日常百兆吞吐下 CPU 占用通常低于 2%，几乎无额外发热。
+6. **Q：如何同时使用主力 IEPL 和备用不限时流量包？**
+   A：可在订阅栏同时导入两家配置，平时使用主力配置，遇到极端波动一键点击切换至备用配置，或参考 [主备双线组合方案](/combo/office-dual-iepl) 配置自动容灾。

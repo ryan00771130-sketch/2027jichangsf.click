@@ -1,0 +1,61 @@
+---
+title: iOS（iPhone / iPad）小火箭 Shadowrocket 与机场自研识别码使用全攻略
+category: iOS 教程
+readMinutes: 7
+summary: 2027年iOS苹果手机iPhone/iPad小火箭Shadowrocket官方下载、订阅导入、分流规则配置及神行(sxjs)/大佬云(dly)/环球梯(hqt)等自研识别码实操指南与6大FAQ。
+updatedAt: "2026-12-07"
+---
+
+import BriefingPickCard from '../../components/BriefingPickCard.astro';
+
+## 一、iOS 平台客户端获取方式（小火箭 vs 自研端）
+
+由于国区 App Store 政策限制，iOS 用户通常有两种主流接入方案：
+
+1. **通用全能客户端 Shadowrocket（俗称小火箭）**：需使用非国区（如美区、港区）Apple ID 登录 App Store 购买下载，一次买断永久使用，支持全系机场通用订阅。
+   - **App Store 官方链接**：[Shadowrocket on Apple App Store](https://apps.apple.com/us/app/shadowrocket/id932747118)
+2. **机场自研客户端 + 专属 iOS 识别码**：本站收录的多家头部机构（如神行加速 `sxjs`、大佬云 `dly`、环球梯 `hqt`、闪电鼠 `sds`、云界线 `yjx`、榴莲云 `lly`、幕光加速 `mgjs`、浪网 `lw3`）均提供自研端与识别码，适合不想折腾复杂规则的新手用户。
+
+## 二、推荐适配 iOS 的 IEPL 专线与识别码汇总
+
+<BriefingPickCard
+  issuerCode="huanqiuti"
+  note="提供 ¥39 永久备用包与 ¥96/年学生包，8 折券 HQ66，支持 Shadowrocket 通用订阅与 iOS 识别码 hqt。"
+/>
+
+登录服务商官网后，在仪表盘点击「一键导入 Shadowrocket」或复制「通用订阅链接」。
+
+## 三、Shadowrocket（小火箭）订阅导入与自动更新设置
+
+1. 打开 Shadowrocket，点击右上角 `+` 号，类型选择 `Subscribe`（订阅）。
+2. 在 `URL` 栏粘贴刚才复制的订阅链接，备注填写机构名称（如「神行加速」），点击右上角「完成」。
+3. 进入底部「设置（Settings）→ 订阅（Subscribe）」，开启 **「打开时更新」** 与 **「自动后台更新」**，确保节点列表始终与官网保持同步。
+
+## 四、全局路由「配置（Config）」分流与防漏设置
+
+很多新手在小火箭首页直接把全局路由选成「代理」，会导致国内微信、淘宝、高德地图全部绕道海外既慢又费流量。正确做法是：
+
+- 在小火箭首页将 **「全局路由」** 设置为 **「配置（Config）」**。
+- 在底部「配置」标签页使用默认规则或导入精简版分流规则（国内 IP 与常见国内域名自动走 `DIRECT`，海外及 AI 域名自动走 `PROXY`）。
+- 若使用 ChatGPT 官方 iOS App，建议在节点列表中直接选中日本、新加坡或美国原生节点，避免香港节点触发地区拦截。
+
+## 五、5G 蜂窝与 Wi-Fi 切换保活优化
+
+在 iOS 17/18/26 系统中，地铁或电梯内频繁切换 5G 与 Wi-Fi 可能导致旧连接假死。建议在小火箭「设置 → 代理 → 连接复用」中保持默认开启，并将「按需连接」打开；若遇到短暂无网，下拉刷新测速一次或切换至备用线路即可秒恢复。
+
+更多端侧配置可查看：[Android 安卓教程](/handbook/android-clash-meta-guide)、[Windows 教程](/handbook/windows-clash-verge-guide) 以及 [不限时备线榜](/index-rank/unlimited-time-pack)。
+
+## 六、iOS 小火箭与识别码高频常见问题（FAQ）
+
+1. **Q：用美区 Apple ID 下载小火箭时，必须退出我自己的 iCloud 吗？**
+   A：绝对不要退出「设置」里的 iCloud！只需打开 **App Store**，点击右上角头像拉到最底部退出商店账号，登录美区 ID 下载完毕后再切回自己的国区 ID 即可，完全不影响照片和通讯录。
+2. **Q：小火箭测速全部显示「超时（Timeout）」，但其实能上网？**
+   A：请进入「设置 → 延迟测试方法」，将默认的 TCP 改为 `CONNECT`（URL 测试），即可准确反映真实握手延迟。
+3. **Q：iOS 识别码（如 sxjs、dly、hqt）是在小火箭里输入吗？**
+   A：不是。iOS 识别码专用于对应机场的官方自研客户端；使用小火箭时请直接导入「通用订阅链接」。
+4. **Q：为什么开了小火箭后，国内 App 耗电量变高了？**
+   A：请确认全局路由已设为「配置」而非「代理」，并关闭不需要的「HTTPS 解密」功能。
+5. **Q：iPad 和 iPhone 可以同时用同一份订阅吗？**
+   A：可以，本站推荐的 15 家机构均不限制同时在线设备数，全节点 1x 倍率计费。
+6. **Q：订阅更新失败提示证书错误或无法连接服务器？**
+   A：先开启任意一个当前还能连通的节点，再点击订阅更新；若全线失效，请登录官网获取最新防失联订阅地址。

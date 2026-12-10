@@ -1,0 +1,73 @@
+---
+import '../styles/briefing-sheet.css';
+import BriefingFooter from '../components/BriefingFooter.astro';
+import BriefingMasthead from '../components/BriefingMasthead.astro';
+import BriefingSeoMeta, { type SeoSchemaPayload } from '../components/BriefingSeoMeta.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  activeChannel?: 'overview' | 'rank' | 'brief' | 'combo' | 'matchup' | 'voucher' | 'handbook';
+  canonicalPath?: string;
+  schemas?: SeoSchemaPayload[];
+}
+
+const { title, description, activeChannel = 'overview', canonicalPath, schemas = [] } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <BriefingSeoMeta
+      title={title}
+      description={description}
+      canonicalPath={canonicalPath}
+      schemas={schemas}
+    />
+  </head>
+  <body>
+    <BriefingMasthead activeChannel={activeChannel} />
+
+    <main data-brief="main">
+      <div data-brief="shell">
+        <slot />
+      </div>
+    </main>
+
+    <BriefingFooter />
+
+    <div data-ui="toast" data-js="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      (() => {
+        const toast = document.querySelector<HTMLElement>('[data-js="toast"]');
+        let timer: number | undefined;
+
+        const showToast = (message: string) => {
+          if (!toast) return;
+          toast.textContent = message;
+          toast.dataset.open = 'true';
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => {
+            toast.dataset.open = 'false';
+          }, 2400);
+        };
+
+        document.addEventListener('click', async (event) => {
+          const target = (event.target as HTMLElement | null)?.closest<HTMLElement>('[data-js="copy-voucher"]');
+          if (!target) return;
+          const code = target.dataset.code || '';
+          const label = target.dataset.label || '';
+          if (!code) return;
+
+          try {
+            await navigator.clipboard.writeText(code);
+            showToast(`已复制 ${label} 优惠码：${code}`);
+          } catch {
+            showToast(`请手动复制优惠码：${code}`);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

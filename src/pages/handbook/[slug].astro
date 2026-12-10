@@ -1,0 +1,78 @@
+---
+import { getCollection, render } from 'astro:content';
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import { BRIEFING_EDITION, HANDBOOK_ARTICLES, LEDGER_ISSUERS } from '../../briefing/ledger-index';
+import type { SeoSchemaPayload } from '../../components/BriefingSeoMeta.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('handbook');
+  return docs.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const otherGuides = HANDBOOK_ARTICLES.filter((h) => h.slug !== entry.id);
+
+const schemas: SeoSchemaPayload[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.summary,
+    dateModified: entry.data.updatedAt,
+    author: {
+      '@type': 'Organization',
+      name: BRIEFING_EDITION.siteName,
+    },
+  },
+];
+---
+
+<BriefingLayout
+  title={`${entry.data.title} | 机场试飞`}
+  description={`${entry.data.summary} 本文由机场试飞2027精算研报团队于${entry.data.updatedAt}实测核验，涵盖官方开源下载渠道、规则分流、不限设备专线适配与6项排障实务问答。`}
+  activeChannel="handbook"
+  canonicalPath={`/handbook/${entry.id}`}
+  schemas={schemas}
+>
+  <BriefingBreadcrumb
+    items={[
+      { label: '全系统客户端教程', href: '/handbook/windows-clash-verge-guide' },
+      { label: entry.data.title },
+    ]}
+  />
+
+  <article data-brief="prose">
+    <span data-brief="section-kicker">
+      {entry.data.category} · 约 {entry.data.readMinutes} 分钟 · 更新于 {entry.data.updatedAt}
+    </span>
+    <h1 data-brief="hero-title" style="margin-top:0.35rem;margin-bottom:1rem;">
+      {entry.data.title}
+    </h1>
+    <Content />
+  </article>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">其他操作系统教程与推荐专线档案</h2>
+    </div>
+    <div data-brief="topic-wall">
+      {otherGuides.map((g) => (
+        <a href={`/handbook/${g.slug}`} data-brief="topic-tile">
+          <span>[{g.osLabel}] 完整配置教程</span>
+          <span>→</span>
+        </a>
+      ))}
+      {LEDGER_ISSUERS.slice(0, 4).map((i) => (
+        <a href={`/brief/${i.issuerCode}`} data-brief="topic-tile">
+          <span>{i.entityTitle} 评测档案</span>
+          <span>→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

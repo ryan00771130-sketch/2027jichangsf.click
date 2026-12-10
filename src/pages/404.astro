@@ -1,0 +1,59 @@
+---
+import BriefingLayout from '../layouts/BriefingLayout.astro';
+import { COMBO_STRATEGIES, HANDBOOK_ARTICLES, LEDGER_ISSUERS } from '../briefing/ledger-index';
+---
+
+<BriefingLayout
+  title="404 页面未找到：2027机场推荐与15家专线精算研报索引 | 机场试飞"
+  description="您访问的页面不存在或已迁移。请通过下方 2027 机场推荐热门机构档案、主备双线组合方案与全操作系统客户端教程快速导航。"
+  activeChannel="overview"
+  canonicalPath="/404"
+>
+  <section data-brief="hero-lead" style="text-align:center;align-items:center;padding-block:2.5rem;">
+    <span data-brief="section-kicker">HTTP 404 · PAGE NOT FOUND</span>
+    <h1 data-brief="hero-title">未找到您请求的研报页面</h1>
+    <p data-brief="hero-summary" style="max-width:640px;">
+      该链接可能已更新路由或归档。您可以返回 2027 机场推荐首页，或直接进入下方核心机构档案与客户端配置手册。
+    </p>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;justify-content:center;margin-top:0.5rem;">
+      <a href="/" data-ui="btn-primary">返回 2027 研报首页</a>
+      <a href="/index-rank/under-20-primary" data-ui="btn-ghost">查看 20 元内主力榜单</a>
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="dual-grid">
+      <article data-brief="card">
+        <h2 data-brief="card-title">热门机构研报档案</h2>
+        <ul style="display:flex;flex-direction:column;gap:0.5rem;">
+          {LEDGER_ISSUERS.slice(0, 6).map((item) => (
+            <li>
+              <a href={`/brief/${item.issuerCode}`} style="color:var(--burgundy-core);font-weight:600;">
+                {item.entityTitle}（{item.ratingTier} · ¥{item.starterMonthlyRmb}/月）→
+              </a>
+            </li>
+          ))}
+        </ul>
+      </article>
+      <article data-brief="card">
+        <h2 data-brief="card-title">全系统教程与主备组合</h2>
+        <ul style="display:flex;flex-direction:column;gap:0.5rem;">
+          {HANDBOOK_ARTICLES.slice(0, 4).map((doc) => (
+            <li>
+              <a href={`/handbook/${doc.slug}`} style="color:var(--burgundy-core);font-weight:600;">
+                {doc.title} →
+              </a>
+            </li>
+          ))}
+          {COMBO_STRATEGIES.slice(0, 2).map((combo) => (
+            <li>
+              <a href={`/combo/${combo.strategySlug}`} style="color:var(--ink-primary);font-weight:600;">
+                {combo.title} →
+              </a>
+            </li>
+          ))}
+        </ul>
+      </article>
+    </div>
+  </section>
+</BriefingLayout>

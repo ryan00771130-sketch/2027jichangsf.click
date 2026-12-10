@@ -1,0 +1,65 @@
+---
+title: Windows 10/11 Clash Verge Rev 完整配置、规则分流与 AI 节点锁定教程
+category: Windows 教程
+readMinutes: 8
+summary: 2027年Windows 10/11平台Clash Verge Rev保姆级教程：提供GitHub官方下载地址、订阅导入、TUN虚拟网卡接管终端、ChatGPT/Claude独立节点锁定及6项高频排障FAQ。
+updatedAt: "2026-12-07"
+---
+
+import BriefingPickCard from '../../components/BriefingPickCard.astro';
+
+## 一、Windows 平台客户端选型与官方安全下载
+
+在 Windows 10 与 Windows 11 环境下，**Clash Verge Rev**（基于开源 Mihomo 内核）是目前兼容性最广、内存占用最低且持续维护的主流代理客户端。它原生支持 VLESS、Trojan、Shadowsocks、Hysteria2 等全系现代协议，能够完美承接本站纳管的全部 15 家 IEPL/IPLC 专线服务商订阅。
+
+- **官方 GitHub 发布页下载**：[Clash Verge Rev Releases (GitHub)](https://github.com/clash-verge-rev/clash-verge-rev/releases)
+- **备选开源客户端（Sing-box 图形端）**：[Hiddify App Releases (GitHub)](https://github.com/hiddify/hiddify-app/releases)
+
+下载时请根据您的电脑架构选择 `x64-setup.exe`（绝大多数 Intel / AMD 处理器）或 `arm64-setup.exe`（骁龙 ARM 笔记本）。安装完成后建议勾选「以管理员身份运行」或安装内置服务模式（Service Mode），以便后续一键启用 TUN 虚拟网卡。
+
+## 二、获取高速 IEPL 专线订阅并一键导入
+
+在导入订阅前，建议优先选择支持不限设备数、全节点 1x 倍率且原生解锁 AI 大模型的专线服务商。以本站 2027 精算榜首推的 **神行加速** 为例：
+
+<BriefingPickCard
+  issuerCode="shenxing-jiasu"
+  note="年付特惠 ¥96/年（60GB/月），月付 ¥19.88 起叠加 8 折券 sx0077，原生 VLESS 协议完美适配 Clash Verge Rev。"
+/>
+
+登录服务商用户中心后，点击「复制 Clash 订阅链接」，回到 Clash Verge Rev 左侧菜单的「订阅（Profiles）」界面，将链接粘贴至顶部输入框并点击「导入」。导入成功后，单击选中该配置文件使其处于激活状态。
+
+## 三、开启系统代理与 TUN 虚拟网卡模式
+
+导入订阅后，在左侧「设置（Settings）」面板中可以看到两个核心开关：
+
+1. **系统代理（System Proxy）**：适合普通浏览器（Chrome / Edge）日常冲浪，开启后浏览器流量会自动按规则分流，国内网站直连、海外网站走代理。
+2. **虚拟网卡模式（TUN Mode）**：强烈推荐程序员与游戏玩家开启。首次开启前需点击「服务模式」旁的盾牌图标安装系统服务，随后打开 TUN 开关。开启后，PowerShell、Git、Docker、Cursor/VS Code、Steam 等不遵循系统代理设置的桌面软件也将全部纳入精准分流。
+
+## 四、ChatGPT / Claude / Gemini 独立 AI 策略组配置
+
+2027 年使用 AI 大模型最常见的问题是「频繁切换地区导致账号降智或 Cloudflare 死循环」。在 Clash Verge Rev 左侧「代理（Proxies）」界面中：
+
+- 找到 `OpenAI`、`AI` 或 `ChatGPT` 策略组（若订阅自带），将其从自动测速改为**手动固定**日本、新加坡或美国原生节点。
+- 切勿将 AI 流量指向香港节点，因为 OpenAI 与 Anthropic 官方均未对香港地区开放直接访问。
+- 对于日常网页浏览，可保留 `自动选择（url-test）` 指向香港/日本 IEPL 低延迟节点，兼顾响应速度与稳定性。
+
+## 五、主备双线容灾与规则防漏配置
+
+如果您同时拥有主力周期套餐与一份永久不限时备线包（参考本站 [办公主备双线精算方案](/combo/office-dual-iepl)），可在 Clash Verge Rev 的「订阅」页面通过 Merge（覆写脚本）功能将两家节点合并，并设置 `fallback` 故障转移组。当主力专线偶发维护时，客户端会在 3 秒内自动切换至备用线路，确保远程会议与 SSH 连接不中断。
+
+更多跨平台配置可延伸阅读：[macOS 配置教程](/handbook/macos-clash-mihomo-guide)、[iOS 小火箭教程](/handbook/ios-shadowrocket-guide) 与 [OpenWrt 软路由教程](/handbook/openwrt-router-guide)。
+
+## 六、Windows Clash Verge Rev 高频常见问题（FAQ）
+
+1. **Q：导入订阅时提示「fetch failed」或超时怎么办？**
+   A：通常是本地运营商屏蔽了默认订阅域名。请在服务商官网切换「备用订阅链接」，或先开启手机热点导入一次后切回宽带。
+2. **Q：开启系统代理后浏览器打不开任何网页（包括百度）？**
+   A：请检查 Windows 设置中是否同时开启了其他代理软件或浏览器插件（如 SwitchyOmega）造成端口冲突，建议关闭浏览器代理插件，仅保留 Clash 接管。
+3. **Q：为什么开启 TUN 模式后国内游戏延迟变高了？**
+   A：请确认顶部运行模式为「规则（Rule）」而非「全局（Global）」，全局模式会把所有国内游戏流量绕道海外。
+4. **Q：Git 命令行克隆仓库依然很慢怎么解决？**
+   A：开启 TUN 模式即可自动接管；若仅用系统代理，可在终端执行 `git config --global http.proxy http://127.0.0.1:7897`（端口以软件设置页为准）。
+5. **Q：Clash Verge Rev 托盘图标退出后，电脑无法上网怎么办？**
+   A：异常强杀进程可能导致系统代理未自动关闭。进入「Windows 设置 → 网络和 Internet → 代理」，手动关闭「使用代理服务器」即可恢复。
+6. **Q：订阅到期或更换套餐后如何刷新节点列表？**
+   A：在左侧「订阅」页面点击当前配置卡片右上角的刷新图标即可拉取最新节点，也可在右键编辑中开启「每 24 小时自动更新」。
