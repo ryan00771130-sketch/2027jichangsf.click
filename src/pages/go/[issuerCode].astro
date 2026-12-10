@@ -1,0 +1,59 @@
+---
+import { LEDGER_ISSUERS } from '../../briefing/ledger-index';
+
+export function getStaticPaths() {
+  const affMap: Record<string, string> = {
+    'shenxing-jiasu': 'https://wuhan01.shenxingaff.com/#/?code=WUQMrgI8',
+    dalaoyun: 'https://fugui0077.dalaoyunaff.com/#/?code=Wpfk4XD5',
+    liulianyun: 'https://zyrrz.liulianyunaff.com/#/?code=Y6A1M1MN',
+    shandianshu: 'https://fugui0077.shandianshuaff.com/#/?code=KSByEAn9',
+    huanqiuti: 'https://fugui0077.huanqiutiaff.com/#/?code=rJyQn4xG',
+    yunjiexian: 'https://fugui0077.yunjiexianaff.com/#/?code=FVkiFyAx',
+    jilianyun: 'https://haozevpn.jlyvipaff.com/#/?code=hoh0D6cM',
+    guangsuyun: 'https://j98j.gsyvipaff.com/#/?code=9506F5Sq',
+    feiv: 'https://cola.flyvaff.com/#/register/?code=gxmUajhy',
+    lingdongyun: 'https://fugui.lingdongaff.com/#/?code=lyfEXnqR',
+    shanyue: 'https://fugui0077.flashleapaff.com/#/?code=BrzXbgLG',
+    yinxingren: 'https://lw.invisibleaff.com/#/?code=q3MyIwlR',
+    tiziyun: 'https://hz.ladderaff.com/#/?code=oPXkik7l',
+    muguang: 'https://njn.twilightaff.com/#/?code=2bnmMa6o',
+    langwang: 'https://sa.wavenetaff.com/#/?code=S0kSlULT',
+  };
+
+  return LEDGER_ISSUERS.map((issuer) => ({
+    params: { issuerCode: issuer.issuerCode },
+    props: {
+      title: issuer.entityTitle,
+      targetUrl: affMap[issuer.issuerCode] || '/',
+    },
+  }));
+}
+
+interface Props {
+  title: string;
+  targetUrl: string;
+}
+
+const { title, targetUrl } = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta http-equiv="refresh" content={`0;url=${targetUrl}`} />
+    <title>正在安全跳转至 {title} 官网...</title>
+  </head>
+  <body style="font-family:system-ui,sans-serif;background:#FAF8F5;color:#1C1917;display:grid;place-items:center;min-height:100vh;margin:0;">
+    <div style="text-align:center;padding:2rem;background:#FFF;border:1px solid #DED8CE;">
+      <p style="margin:0 0 0.75rem;">正在通过安全通道前往 <strong>{title}</strong> 官网...</p>
+      <a href={targetUrl} rel="noopener noreferrer nofollow" style="color:#7F1D1D;font-weight:700;">
+        如未自动跳转，请点击此处直接前往 →
+      </a>
+    </div>
+    <script define:vars={{ targetUrl }}>
+      window.location.replace(targetUrl);
+    </script>
+  </body>
+</html>
