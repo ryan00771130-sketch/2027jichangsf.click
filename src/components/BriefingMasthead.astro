@@ -27,7 +27,7 @@ const searchIndex = [
   ...LEDGER_ISSUERS.map((item) => ({
     kind: '机构档案',
     title: `${item.entityTitle}（${item.ratingTier}）`,
-    meta: `${item.infraLink} · 月付 ¥${item.starterMonthlyRmb} · 优惠码 ${item.promoPasscode}（${item.passcodeBenefit}）`,
+    meta: `${item.infraLink} · 月付 ¥${item.starterMonthlyRmb}${item.promoPasscode ? ` · 优惠码 ${item.promoPasscode}（${item.passcodeBenefit}）` : ''}`,
     href: `/brief/${item.issuerCode}`,
     keywords: `${item.entityTitle} ${item.issuerCode} ${item.promoPasscode} ${item.infraLink} ${item.ratingTier} ${item.cipherProtocols.join(' ')}`,
   })),

@@ -31,8 +31,8 @@ const relatedCombos = COMBO_STRATEGIES.filter(
 const unlimitedTiers = issuer.tariffTiers.filter((t) => t.isUnlimitedTime);
 const periodicTiers = issuer.tariffTiers.filter((t) => !t.isUnlimitedTime);
 
-const pageTitle = `${issuer.entityTitle}2027深度评测：${issuer.infraLink}专线资费精算、优惠码${issuer.promoPasscode}与晚高峰实测 | 机场试飞`;
-const pageDescription = `${issuer.entityTitle}（${issuer.foundedMonth}开业，${issuer.ratingTier}评级，综合指数${issuer.compositeIndex}）2027深度评测：详析${issuer.infraDetail}晚高峰${issuer.peakLatencyMs}ms实测、月付¥${issuer.starterMonthlyRmb}起及年付¥${issuer.annualizedRmb}/月全部${issuer.tariffTiers.length}档资费、优惠码${issuer.promoPasscode}、不限设备政策、ChatGPT/Claude解锁与全平台配置方案。`;
+const pageTitle = `${issuer.entityTitle}2027深度评测：${issuer.infraLink}专线资费精算${issuer.promoPasscode ? `、优惠码${issuer.promoPasscode}` : ''}与晚高峰实测 | 机场试飞`;
+const pageDescription = `${issuer.entityTitle}（${issuer.foundedMonth}开业，${issuer.ratingTier}评级，综合指数${issuer.compositeIndex}）2027深度评测：详析${issuer.infraDetail}晚高峰${issuer.peakLatencyMs}ms实测、月付¥${issuer.starterMonthlyRmb}起及年付¥${issuer.annualizedRmb}/月全部${issuer.tariffTiers.length}档资费${issuer.promoPasscode ? `、优惠码${issuer.promoPasscode}` : ''}、不限设备政策、ChatGPT/Claude解锁与全平台配置方案。`;
 
 const issuerFaqs = [
   {
@@ -172,16 +172,18 @@ const schemas: SeoSchemaPayload[] = [
         <div><strong>客户端生态：</strong>{issuer.clientSupport}</div>
       </div>
 
-      <button
-        type="button"
-        data-voucher="box"
-        data-js="copy-voucher"
-        data-code={issuer.promoPasscode}
-        data-label={issuer.entityTitle}
-      >
-        <span data-voucher="code">{issuer.promoPasscode} · {issuer.passcodeBenefit}</span>
-        <span data-voucher="action">一键复制</span>
-      </button>
+      {issuer.promoPasscode && (
+        <button
+          type="button"
+          data-voucher="box"
+          data-js="copy-voucher"
+          data-code={issuer.promoPasscode}
+          data-label={issuer.entityTitle}
+        >
+          <span data-voucher="code">{issuer.promoPasscode} · {issuer.passcodeBenefit}</span>
+          <span data-voucher="action">一键复制</span>
+        </button>
+      )}
 
       <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
         通过 302 安全通道前往 {issuer.entityTitle} 官网 ↗

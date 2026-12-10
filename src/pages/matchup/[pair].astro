@@ -165,16 +165,20 @@ const schemas: SeoSchemaPayload[] = [
           <tr data-ledger="row">
             <td><strong>专属优惠码</strong></td>
             <td>
-              <button type="button" data-voucher="box" data-js="copy-voucher" data-code={left.promoPasscode} data-label={left.entityTitle}>
-                <span data-voucher="code">{left.promoPasscode} ({left.passcodeBenefit})</span>
-                <span data-voucher="action">复制</span>
-              </button>
+              {left.promoPasscode && (
+                <button type="button" data-voucher="box" data-js="copy-voucher" data-code={left.promoPasscode} data-label={left.entityTitle}>
+                  <span data-voucher="code">{left.promoPasscode} ({left.passcodeBenefit})</span>
+                  <span data-voucher="action">复制</span>
+                </button>
+              )}
             </td>
             <td>
-              <button type="button" data-voucher="box" data-js="copy-voucher" data-code={right.promoPasscode} data-label={right.entityTitle}>
-                <span data-voucher="code">{right.promoPasscode} ({right.passcodeBenefit})</span>
-                <span data-voucher="action">复制</span>
-              </button>
+              {right.promoPasscode && (
+                <button type="button" data-voucher="box" data-js="copy-voucher" data-code={right.promoPasscode} data-label={right.entityTitle}>
+                  <span data-voucher="code">{right.promoPasscode} ({right.passcodeBenefit})</span>
+                  <span data-voucher="action">复制</span>
+                </button>
+              )}
             </td>
           </tr>
           <tr data-ledger="row">

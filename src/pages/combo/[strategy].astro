@@ -126,16 +126,18 @@ const schemas: SeoSchemaPayload[] = [
 
               <p style="font-size:0.85rem;color:var(--ink-secondary);">{data.analystNote}</p>
 
-              <button
-                type="button"
-                data-voucher="box"
-                data-js="copy-voucher"
-                data-code={data.promoPasscode}
-                data-label={data.entityTitle}
-              >
-                <span data-voucher="code">{data.promoPasscode} ({data.passcodeBenefit})</span>
-                <span data-voucher="action">复制优惠码</span>
-              </button>
+              {data.promoPasscode && (
+                <button
+                  type="button"
+                  data-voucher="box"
+                  data-js="copy-voucher"
+                  data-code={data.promoPasscode}
+                  data-label={data.entityTitle}
+                >
+                  <span data-voucher="code">{data.promoPasscode} ({data.passcodeBenefit})</span>
+                  <span data-voucher="action">复制优惠码</span>
+                </button>
+              )}
 
               <div data-brief="card-actions">
                 <a href={`/brief/${data.issuerCode}`} data-ui="btn-ghost">机构深度评测</a>

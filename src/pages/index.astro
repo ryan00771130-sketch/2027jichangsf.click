@@ -400,17 +400,21 @@ const schemas: SeoSchemaPayload[] = [
                 {issuer.compositeIndex}
               </td>
               <td>
-                <button
-                  type="button"
-                  data-voucher="box"
-                  data-js="copy-voucher"
-                  data-code={issuer.promoPasscode}
-                  data-label={issuer.entityTitle}
-                  style="padding:0.28rem 0.5rem;"
-                >
-                  <span data-voucher="code">{issuer.promoPasscode}</span>
-                  <span data-voucher="action">{issuer.passcodeBenefit}</span>
-                </button>
+                {issuer.promoPasscode ? (
+                  <button
+                    type="button"
+                    data-voucher="box"
+                    data-js="copy-voucher"
+                    data-code={issuer.promoPasscode}
+                    data-label={issuer.entityTitle}
+                    style="padding:0.28rem 0.5rem;"
+                  >
+                    <span data-voucher="code">{issuer.promoPasscode}</span>
+                    <span data-voucher="action">{issuer.passcodeBenefit}</span>
+                  </button>
+                ) : (
+                  <span data-ui="muted"></span>
+                )}
               </td>
               <td style="white-space:nowrap;">
                 <a href={`/brief/${issuer.issuerCode}`} style="color:var(--burgundy-core);font-weight:600;margin-right:0.65rem;">

@@ -32,16 +32,18 @@ const issuer = getIssuerByCode(issuerCode);
     </div>
 
     <div data-brief="pick-actions">
-      <button
-        type="button"
-        data-voucher="box"
-        data-js="copy-voucher"
-        data-code={issuer.promoPasscode}
-        data-label={issuer.entityTitle}
-      >
-        <span data-voucher="code">{issuer.promoPasscode} ({issuer.passcodeBenefit})</span>
-        <span data-voucher="action">复制优惠码</span>
-      </button>
+      {issuer.promoPasscode && (
+        <button
+          type="button"
+          data-voucher="box"
+          data-js="copy-voucher"
+          data-code={issuer.promoPasscode}
+          data-label={issuer.entityTitle}
+        >
+          <span data-voucher="code">{issuer.promoPasscode} ({issuer.passcodeBenefit})</span>
+          <span data-voucher="action">复制优惠码</span>
+        </button>
+      )}
       <a href={`/brief/${issuer.issuerCode}`} data-ui="btn-ghost">机构档案</a>
       <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
         前往官网

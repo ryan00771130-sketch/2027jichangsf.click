@@ -181,16 +181,20 @@ const schemas: SeoSchemaPayload[] = [
                 {item.compositeIndex}
               </td>
               <td>
-                <button
-                  type="button"
-                  data-voucher="box"
-                  data-js="copy-voucher"
-                  data-code={item.promoPasscode}
-                  data-label={item.entityTitle}
-                  style="padding:0.25rem 0.45rem;"
-                >
-                  <span data-voucher="code">{item.promoPasscode}</span>
-                </button>
+                {item.promoPasscode ? (
+                  <button
+                    type="button"
+                    data-voucher="box"
+                    data-js="copy-voucher"
+                    data-code={item.promoPasscode}
+                    data-label={item.entityTitle}
+                    style="padding:0.25rem 0.45rem;"
+                  >
+                    <span data-voucher="code">{item.promoPasscode}</span>
+                  </button>
+                ) : (
+                  <span data-ui="muted"></span>
+                )}
               </td>
             </tr>
           ))}
