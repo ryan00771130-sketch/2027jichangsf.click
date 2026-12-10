@@ -1,0 +1,37 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import { BRIEFING_EDITION, INDEX_RANK_METRICS } from '../../briefing/ledger-index';
+---
+
+<BriefingLayout
+  title="2027机场专项指数排行榜总览：百元年付、20元主力与IEPL专线榜单 | 机场试飞"
+  description="机场试飞2027年8大维度专项指数排行榜总览：按百元内年付、20元内主力、IEPL国际专线、全IPLC内网、一次性不限时流量包与AI大模型解锁精准筛选高稳健服务商。"
+  activeChannel="rank"
+  canonicalPath="/index-rank"
+>
+  <BriefingBreadcrumb items={[{ label: '指数排行榜' }]} />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">INDEX RANKINGS DIRECTORY · {BRIEFING_EDITION.volume}</span>
+    <h1 data-brief="hero-title">2027 专项成本与稳健度指数排行榜总览</h1>
+    <p data-brief="hero-summary">
+      按预算门槛、底层链路类型、不限时按量需求与 AI 解锁场景划分为 8 大专项精算榜单，帮助您一键直达最契合自身需求的排序结果。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="dual-grid">
+      {INDEX_RANK_METRICS.map((metric) => (
+        <article data-brief="card">
+          <span data-brief="section-kicker">{metric.kicker}</span>
+          <h2 data-brief="card-title">{metric.title}</h2>
+          <p style="font-size:0.85rem;color:var(--ink-secondary);">{metric.summary}</p>
+          <a href={`/index-rank/${metric.metricSlug}`} data-ui="btn-primary" style="margin-top:auto;">
+            查看完整榜单 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

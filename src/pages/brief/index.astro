@@ -1,0 +1,66 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import { BRIEFING_EDITION, LEDGER_ISSUERS } from '../../briefing/ledger-index';
+---
+
+<BriefingLayout
+  title="2027机场评测机构档案库：15家IEPL与IPLC专线资费与优惠码总览 | 机场试飞"
+  description="机场试飞2027全库15家IEPL/IPLC专线服务商深度评测档案索引：含神行加速、大佬云、环球梯、闪电鼠、云界线、榴莲云、极连云、光速云等92档资费与最新8折优惠码。"
+  activeChannel="brief"
+  canonicalPath="/brief"
+>
+  <BriefingBreadcrumb items={[{ label: '机构研报档案' }]} />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">ISSUER DOSSIER DIRECTORY · {BRIEFING_EDITION.issuerCount} 家机构</span>
+    <h1 data-brief="hero-title">2027 全库 15 家专线机构深度评测档案库</h1>
+    <p data-brief="hero-summary">
+      按精算推荐顺序收录全部 15 家核验机构，每份档案均包含 7 大深度小节、全档位资费表、8 折优惠码、iOS 识别码与 6 项专属 FAQ。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="featured-grid">
+      {LEDGER_ISSUERS.map((issuer, idx) => (
+        <article data-brief="card">
+          <div data-brief="card-head">
+            <div>
+              <h2 data-brief="card-title">#{idx + 1} {issuer.entityTitle}</h2>
+              <span style="font-size:0.75rem;color:var(--ink-muted);" data-ui="numeric">
+                {issuer.foundedMonth} · {issuer.infraLink} · 晚高峰 {issuer.peakLatencyMs}ms
+              </span>
+            </div>
+            <span data-brief="rating-badge" data-tier={issuer.ratingTier} data-ui="numeric">
+              {issuer.ratingTier} {issuer.compositeIndex}
+            </span>
+          </div>
+
+          <div data-brief="metric-grid" data-ui="numeric">
+            <div data-brief="metric-cell">
+              <span data-brief="metric-k">月付门槛</span>
+              <span data-brief="metric-v">¥{issuer.starterMonthlyRmb}</span>
+            </div>
+            <div data-brief="metric-cell">
+              <span data-brief="metric-k">年付月均</span>
+              <span data-brief="metric-v">¥{issuer.annualizedRmb}</span>
+            </div>
+            <div data-brief="metric-cell">
+              <span data-brief="metric-k">优惠码</span>
+              <span data-brief="metric-v">{issuer.promoPasscode}</span>
+            </div>
+          </div>
+
+          <p style="font-size:0.83rem;color:var(--ink-secondary);">{issuer.analystNote}</p>
+
+          <div data-brief="card-actions">
+            <a href={`/brief/${issuer.issuerCode}`} data-ui="btn-ghost">深度评测</a>
+            <a href={issuer.targetPortal} target="_blank" rel="noopener noreferrer nofollow" data-ui="btn-primary">
+              官网直达
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

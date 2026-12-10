@@ -1,0 +1,54 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import { BRIEFING_EDITION, HANDBOOK_ARTICLES, LEDGER_ISSUERS } from '../../briefing/ledger-index';
+---
+
+<BriefingLayout
+  title="全系统客户端配置教程汇总：Windows/macOS/iOS/Android/Linux/OpenWrt | 机场试飞"
+  description="2027年6大主流操作系统代理客户端保姆级配置教程总览：涵盖Windows Clash Verge Rev、macOS、iOS小火箭与识别码、Android FlClash、Linux Sing-box及OpenWrt软路由透明代理。"
+  activeChannel="handbook"
+  canonicalPath="/handbook"
+>
+  <BriefingBreadcrumb items={[{ label: '全系统客户端教程' }]} />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">ALL-OS CLIENT HANDBOOKS · {BRIEFING_EDITION.volume}</span>
+    <h1 data-brief="hero-title">全操作系统客户端配置与分流实务手册总览</h1>
+    <p data-brief="hero-summary">
+      覆盖 Windows、macOS、iOS、Android、Linux 与 OpenWrt 软路由 6 大主流系统，每篇均包含官方开源下载渠道、规则分流、AI 节点锁定与 6 项高频排障 FAQ。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="featured-grid">
+      {HANDBOOK_ARTICLES.map((doc) => (
+        <article data-brief="card">
+          <div data-brief="card-head">
+            <span data-brief="section-kicker">{doc.osLabel} · 约 {doc.readMinutes} 分钟</span>
+            <span style="font-size:0.75rem;color:var(--ink-muted);" data-ui="numeric">{doc.updatedAt}</span>
+          </div>
+          <h2 data-brief="card-title" style="font-size:1.02rem;">{doc.title}</h2>
+          <p style="font-size:0.84rem;color:var(--ink-secondary);">{doc.summary}</p>
+          <a href={`/handbook/${doc.slug}`} data-ui="btn-primary" style="margin-top:auto;">
+            阅读完整教程 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="section-head">
+      <h2 data-brief="section-title">适配全平台的推荐专线机构</h2>
+    </div>
+    <div data-brief="topic-wall">
+      {LEDGER_ISSUERS.slice(0, 6).map((item) => (
+        <a href={`/brief/${item.issuerCode}`} data-brief="topic-tile">
+          <span>{item.entityTitle} ({item.ratingTier})</span>
+          <span>→</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

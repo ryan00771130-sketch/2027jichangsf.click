@@ -1,0 +1,45 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import { COMBO_STRATEGIES, getIssuerByCode } from '../../briefing/ledger-index';
+---
+
+<BriefingLayout
+  title="2027机场主备双线组合方案总览：办公防断网与百元年付容灾精算 | 机场试飞"
+  description="2027年4套高频主力加备用双线机场组合精算方案：涵盖神行加速加环球梯永久备线、大佬云加梯子云百元保活、极连云IPLC双活与光速云永久包影音组合，实现99.95%在线率。"
+  activeChannel="combo"
+  canonicalPath="/combo"
+>
+  <BriefingBreadcrumb items={[{ label: '主备组合方案' }]} />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">DUAL-LINE REDUNDANCY PORTFOLIOS</span>
+    <h1 data-brief="hero-title">2027 主力 + 备用双线组合精算方案总览</h1>
+    <p data-brief="hero-summary">
+      遵循基础设施冗余原则，将主力周期专线与低门槛不限时备线包组合配置，在控制月均预算的前提下消除单点断网风险。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="dual-grid">
+      {COMBO_STRATEGIES.map((combo) => {
+        const primary = getIssuerByCode(combo.primaryCode);
+        const backup = getIssuerByCode(combo.backupCode);
+        return (
+          <article data-brief="card">
+            <span data-brief="section-kicker" data-ui="numeric">折合月均 ¥{combo.monthlyBudgetRmb} · {combo.targetAudience}</span>
+            <h2 data-brief="card-title">{combo.title}</h2>
+            <p style="font-size:0.85rem;color:var(--ink-secondary);">{combo.rationale}</p>
+            <div style="font-size:0.82rem;padding:0.65rem;background:var(--paper-tint);border:1px solid var(--rule-hairline);">
+              <div><strong>主力线路：</strong>{primary?.entityTitle}（{primary?.infraLink}）</div>
+              <div><strong>备用线路：</strong>{backup?.entityTitle}（{backup?.infraLink}）</div>
+            </div>
+            <a href={`/combo/${combo.strategySlug}`} data-ui="btn-primary" style="margin-top:auto;">
+              查看组合精算详情 →
+            </a>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</BriefingLayout>

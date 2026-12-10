@@ -71,6 +71,18 @@ const matchupFaqs = [
     q: `可以把 ${left.entityTitle} 和 ${right.entityTitle} 一起买来做主备双线吗？`,
     a: `完全可以。建议以综合指数更高的 ${winner.entityTitle} 作为日常主力，另一家选择百元内年付特惠档或一次性不限时流量包作为防失联备线。`,
   },
+  {
+    q: `两家的优惠码（${left.promoPasscode} vs ${right.promoPasscode}）分别适用于哪些套餐？`,
+    a: `${left.entityTitle} 优惠码 ${left.promoPasscode}（${left.passcodeBenefit}），${right.entityTitle} 优惠码 ${right.promoPasscode}（${right.passcodeBenefit}）。下单前建议在结算页核验是否支持年付或不限时包叠加。`,
+  },
+  {
+    q: `用 ChatGPT、Claude 和看 Netflix 4K，这两家谁的解锁更稳？`,
+    a: `两家机构均支持主流 AI 大模型与 4K 流媒体原生解锁。若您对晚高峰连续数小时 AI 编码或远程 SSH 要求极高，建议优先选择晚高峰延迟更低的 ${left.peakLatencyMs <= right.peakLatencyMs ? left.entityTitle : right.entityTitle}。`,
+  },
+  {
+    q: `iPhone 和 Windows 电脑同时使用，两家都支持不限设备数吗？`,
+    a: `是的，${left.entityTitle} 与 ${right.entityTitle} 均执行「不限制设备数 + 全节点 1x 倍率」政策，一份订阅即可覆盖 Windows、macOS、iOS、Android 与 OpenWrt 软路由。`,
+  },
 ];
 
 const schemas: SeoSchemaPayload[] = [
@@ -95,7 +107,7 @@ const schemas: SeoSchemaPayload[] = [
 >
   <BriefingBreadcrumb
     items={[
-      { label: '双边对比', href: '/matchup/shenxing-jiasu-vs-dalaoyun' },
+      { label: '双边对比', href: '/matchup' },
       { label: `${left.entityTitle} vs ${right.entityTitle}` },
     ]}
   />
@@ -182,10 +194,50 @@ const schemas: SeoSchemaPayload[] = [
   </section>
 
   <section data-brief="section">
+    <article data-brief="prose">
+      <span data-brief="section-kicker">IN-DEPTH COMPARATIVE ANALYSIS</span>
+      <h2 style="margin-top:0.35rem;">一、底层专线架构与晚高峰（20:00–23:30）稳定性对比</h2>
+      <p>
+        在跨境网络体验中，决定晚高峰是否断流的核心因素是底层传输介质。<strong>{left.entityTitle}</strong>（{left.foundedMonth}开业）采用「{left.infraDetail}」，晚高峰实测基准延迟约 <strong>{left.peakLatencyMs}ms</strong>；
+        <strong>{right.entityTitle}</strong>（{right.foundedMonth}开业）采用「{right.infraDetail}」，晚高峰基准延迟约 <strong>{right.peakLatencyMs}ms</strong>。
+        两者在电信、联通、移动三网环境下均具备良好的跨网调度能力，且全节点统一按 1x 倍率计费，避免了高峰时段隐形翻倍扣流量的问题。
+      </p>
+
+      <h2>二、月付门槛、百元年付及不限时流量包资费精算</h2>
+      <p>
+        从现金流门槛来看，{left.entityTitle} 周期月付 ¥{left.starterMonthlyRmb} 起、年付折合月均 ¥{left.annualizedRmb}（单 GB 基准成本 ¥{left.costPerGigabyte}）；
+        {right.entityTitle} 周期月付 ¥{right.starterMonthlyRmb} 起、年付折合月均 ¥{right.annualizedRmb}（单 GB 基准成本 ¥{right.costPerGigabyte}）。
+        {left.supportsUnlimitedTime && right.supportsUnlimitedTime
+          ? `两家机构均提供一次性不限时流量包，既可作为日常主力，也能作为永不过期的应急备线池。`
+          : `若您需要一次性不限时流量包作为长期防失联备线，建议重点关注支持不限时档位的一方，或搭配环球梯 ¥39 永久备用包。`}
+      </p>
+
+      <h2>三、协议生态、客户端适配与 iOS 识别码差异</h2>
+      <p>
+        {left.entityTitle} 主力支持 <strong>{left.cipherProtocols.join(' / ')}</strong>{left.iosCode ? `（配备专属 iOS 识别码 ${left.iosCode}）` : ''}；
+        {right.entityTitle} 主力支持 <strong>{right.cipherProtocols.join(' / ')}</strong>{right.iosCode ? `（配备专属 iOS 识别码 ${right.iosCode}）` : ''}。
+        两者均完美兼容 Clash Verge Rev、Shadowrocket（小火箭）、FlClash、Sing-box 等全平台主流开源客户端，并且不限制同时在线设备数量。
+      </p>
+
+      <h2>四、AI 大模型（ChatGPT / Claude）与 4K 流媒体解锁表现</h2>
+      <p>
+        针对 2027 年高频刚需的 OpenAI（ChatGPT）、Anthropic（Claude）以及 Netflix / Disney+ / YouTube 4K 流媒体，两家机构在日本、新加坡与美国落地节点上均保持稳定解锁。
+        建议在客户端中为 AI 域名单独配置固定地区策略组，防止自动测速频繁跨区切换触发账号风控。
+      </p>
+
+      <h2>五、最终精算选型建议与双线互补策略</h2>
+      <p>
+        综合精算指数，<strong>{winner.entityTitle}</strong>（{winner.compositeIndex} 分）在整体均衡度上略胜一筹，适合作为第一主力；
+        如果您预算充裕且对全年 99.95% 在线率有硬性要求，完全可以将 {left.entityTitle} 与 {right.entityTitle} 组成「主力周期 + 备用年付/不限时」双线架构，在 Clash 或 OpenWrt 中配置 `fallback` 自动故障转移。
+      </p>
+    </article>
+  </section>
+
+  <section data-brief="section">
     <div data-brief="section-head">
-      <h2 data-brief="section-title">双边选型常见问题（FAQ）</h2>
+      <h2 data-brief="section-title">双边选型常见问题（6 项深度 FAQ）</h2>
     </div>
-    <div data-brief="featured-grid">
+    <div data-brief="dual-grid">
       {matchupFaqs.map((faq) => (
         <article data-brief="card">
           <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>

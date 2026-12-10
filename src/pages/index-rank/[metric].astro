@@ -80,6 +80,18 @@ const rankFaqs = [
     q: `如何利用本榜单搭配主备双线防失联方案？`,
     a: `建议从本榜前 3 名中选择 1 家作为主力周期线路，再前往「一次性不限时流量包备线榜」挑选 1 份 ¥39–¥99 的永久流量包作为容灾备线。`,
   },
+  {
+    q: `榜单里的年付折合月均价和月付门槛有什么区别？`,
+    a: `年付月均价是将机构最划算的年度特惠套餐（如 ¥89–¥99/年）除以 12 个月得出，适合长期轻中度用户；月付门槛则是按月灵活续费的最低起订价，适合首次试飞或大流量需求用户。`,
+  },
+  {
+    q: `使用榜单中的 8 折优惠券后，续费还能继续打折吗？`,
+    a: `不同机构的优惠券政策有所差异（例如部分标注限首单或限月付）。建议在点击优惠码复制后，前往对应机构深度评测页查看具体核销说明，或在结账页实测。`,
+  },
+  {
+    q: `如果本榜中某家机构晚高峰出现波动怎么办？`,
+    a: `请先在客户端切换不同地区（香港/日本/新加坡）节点或更换协议，若仍卡顿可参考本站 6 大操作系统教程排查本地 DNS 污染，或通过主备双线策略组秒切备用线路。`,
+  },
 ];
 
 const pageTitle = `2027${metric.title}：${ranked.length}家IEPL/IPLC专线资费精算排名与8折优惠码 | 机场试飞`;
@@ -119,7 +131,7 @@ const schemas: SeoSchemaPayload[] = [
 >
   <BriefingBreadcrumb
     items={[
-      { label: '指数排行榜', href: '/index-rank/under-20-primary' },
+      { label: '指数排行榜', href: '/index-rank' },
       { label: metric.title },
     ]}
   />
@@ -188,13 +200,45 @@ const schemas: SeoSchemaPayload[] = [
   </section>
 
   <section data-brief="section">
+    <article data-brief="prose">
+      <span data-brief="section-kicker">RANKING ANALYSIS & SELECTION GUIDE</span>
+      <h2 style="margin-top:0.35rem;">一、本榜筛选口径与 2027 市场定价特征</h2>
+      <p>
+        本期「<strong>{metric.title}</strong>」从全库 15 家核验机构中严格筛出 <strong>{ranked.length} 家</strong> 达标服务商。
+        在 2027 年跨境专线市场中，单纯拼低价的公网直连已难以承受晚高峰三网 QoS 压力，因此我们在本榜中不仅考核价格门槛，更将「IEPL/IPLC 底层专线占比」「全节点 1x 倍率」「不限设备数」以及「AI 大模型原生解锁」纳入硬性权重。
+      </p>
+
+      <h2>二、榜单前三甲核心优势拆解</h2>
+      <ul>
+        {ranked.slice(0, 3).map((top, i) => (
+          <li>
+            <strong>第 #{i + 1} 名 · {top.entityTitle}（{top.ratingTier} / 指数 {top.compositeIndex}）</strong>：
+            采用 {top.infraDetail}，晚高峰延迟约 {top.peakLatencyMs}ms，月付 ¥{top.starterMonthlyRmb} 起、年付折合 ¥{top.annualizedRmb}/月，专属优惠码 <code>{top.promoPasscode}</code>（{top.passcodeBenefit}）。
+          </li>
+        ))}
+      </ul>
+
+      <h2>三、如何避开低价陷阱与隐形流量倍率？</h2>
+      <p>
+        许多非正规机场虽然标榜超低月价，但在晚高峰将热门香港、日本节点调至 2x 甚至 5x 倍率，实际可用流量大幅缩水。
+        入选本榜的所有机构均经 {BRIEFING_EDITION.calibratedAt} 人工核验为 1x 标准倍率，建议新用户首次购买优先选择月付或百元内年付小包，在自身宽带环境下连续测试 3 天晚高峰表现后再决定是否升级大流量长周期套餐。
+      </p>
+
+      <h2>四、按预算与流量段位的实操选型路径</h2>
+      <p>
+        如果您每月流量消耗在 60GB–100GB 且以办公/AI 为主，直接锁定本榜中的百元内年付特惠档最为划算；若每月需要 200GB 以上影音与开发流量，建议挑选月付 ¥19–¥25 起的中阶档位叠加 8 折券，并搭配一份永不过期的不限时备线包组成双线容灾架构。
+      </p>
+    </article>
+  </section>
+
+  <section data-brief="section">
     <div data-brief="section-head">
       <div>
-        <span data-brief="section-kicker">RANKING FAQ & METHODOLOGY</span>
-        <h2 data-brief="section-title">榜单精算口径与常见问答</h2>
+        <span data-brief="section-kicker">RANKING FAQ · 6 项核心问答</span>
+        <h2 data-brief="section-title">榜单精算口径与常见问答（FAQ）</h2>
       </div>
     </div>
-    <div data-brief="featured-grid">
+    <div data-brief="dual-grid">
       {rankFaqs.map((faq) => (
         <article data-brief="card">
           <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>

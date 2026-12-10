@@ -38,6 +38,18 @@ const comboFaqs = [
     q: `双线组合的月均预算 ¥${combo.monthlyBudgetRmb} 是如何精算出来的？`,
     a: `按主力周期套餐年付/券后折合月均费用，加上备用不限时流量包按 12 个月摊销的边际成本合并计算，确保在不增加额外心理负担的前提下实现 99.95% 高可用。`,
   },
+  {
+    q: `备用线路平时不用会不会过期浪费？`,
+    a: `我们专门挑选了支持「永久不限时按量计费」或「百元内超低年付保活」的机构作为备线，即使一个月只应急消耗 2GB，也不会造成高额月租浪费。`,
+  },
+  {
+    q: `这套双线组合支持全家多台设备或 OpenWrt 软路由同时使用吗？`,
+    a: `完全支持。${primary?.entityTitle} 与 ${backup?.entityTitle} 均不限制同时在线设备数，您可以在手机、电脑与家庭软路由上同时部署这套双线策略。`,
+  },
+  {
+    q: `如果后续流量需求暴涨，这套组合怎么平滑扩容？`,
+    a: `主力线路可在原机构直接升级更高档位周期包，备用线路则保留原不限时池不动，无需推倒重配客户端分流规则。`,
+  },
 ];
 
 const pageTitle = `2027${combo.title}：${primary?.entityTitle}+${backup?.entityTitle}主备双线容灾精算方案 | 机场试飞`;
@@ -65,7 +77,7 @@ const schemas: SeoSchemaPayload[] = [
 >
   <BriefingBreadcrumb
     items={[
-      { label: '主备组合方案', href: '/combo/office-dual-iepl' },
+      { label: '主备组合方案', href: '/combo' },
       { label: combo.title },
     ]}
   />
@@ -138,10 +150,38 @@ const schemas: SeoSchemaPayload[] = [
   </section>
 
   <section data-brief="section">
+    <article data-brief="prose">
+      <span data-brief="section-kicker">ARCHITECTURE & FAILOVER GUIDE</span>
+      <h2 style="margin-top:0.35rem;">一、为什么单线存在单点风险？主备双线精算逻辑</h2>
+      <p>
+        在跨境网络基础设施领域，把 100% 预算押注在单一服务商上违背了基本的冗余原则。即便是最稳健的 IEPL/IPLC 专线，全年也难免遇到上游机房割接、海底光缆维护或突发路由调整。
+        本方案采用「<strong>{primary?.entityTitle}（主力） + {backup?.entityTitle}（备用）</strong>」双活异构组合，将折合月均总成本严格控制在 <strong>¥{combo.monthlyBudgetRmb}</strong> 左右，即可将全年业务在线率提升至 99.95% 以上。
+      </p>
+
+      <h2>二、主力与备用线路的流量分工策略</h2>
+      <ul>
+        <li><strong>主力线路（{primary?.entityTitle} · {primary?.infraLink}）</strong>：承接日常 85%–90% 流量，包括晚高峰远程会议、ChatGPT/Claude 编码、Git 代码拉取与 4K 流媒体。</li>
+        <li><strong>备用线路（{backup?.entityTitle} · {backup?.infraLink}）</strong>：承接 10%–15% 应急与分流流量，在主力临时抖动或跨省宽带波动时实现秒级接管，同时可作为独立出口承载特定地区访问需求。</li>
+      </ul>
+
+      <h2>三、客户端自动故障转移（fallback）配置实务</h2>
+      <p>
+        在 Windows/macOS 的 <a href="/handbook/windows-clash-verge-guide" style="color:var(--burgundy-core);font-weight:600;">Clash Verge Rev</a> 或软路由 <a href="/handbook/openwrt-router-guide" style="color:var(--burgundy-core);font-weight:600;">OpenClash</a> 中，
+        您只需将两家订阅同时导入，通过覆写规则创建一个类型为 <code>fallback</code> 的策略组，将主力节点置于第一顺位、备用节点置于第二顺位，并设置每 300 秒自动健康检查。一旦主力超时，客户端将在无人工干预的情况下自动切至备线。
+      </p>
+
+      <h2>四、适用人群画像与长期升级建议</h2>
+      <p>
+        本方案专为 <strong>{combo.targetAudience}</strong> 精算定制。随着使用深入，建议先用两家机构的优惠码锁定首期低价，待跑满一个完整账单周期后，根据实际月均 GB 消耗再决定是否将主力升级至更高流量档位。
+      </p>
+    </article>
+  </section>
+
+  <section data-brief="section">
     <div data-brief="section-head">
-      <h2 data-brief="section-title">主备双线架构精算问答（FAQ）</h2>
+      <h2 data-brief="section-title">主备双线架构精算问答（6 项深度 FAQ）</h2>
     </div>
-    <div data-brief="featured-grid">
+    <div data-brief="dual-grid">
       {comboFaqs.map((faq) => (
         <article data-brief="card">
           <h3 data-brief="card-title" style="font-size:0.96rem;">{faq.q}</h3>

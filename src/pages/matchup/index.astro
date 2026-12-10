@@ -1,0 +1,60 @@
+---
+import BriefingBreadcrumb from '../../components/BriefingBreadcrumb.astro';
+import BriefingLayout from '../../layouts/BriefingLayout.astro';
+import { LEDGER_ISSUERS, MATCHUP_PAIRS } from '../../briefing/ledger-index';
+
+const coreSix = LEDGER_ISSUERS.slice(0, 6);
+const allPairs: Array<{ slug: string; title: string; subtitle: string }> = [];
+const seen = new Set<string>();
+
+for (const m of MATCHUP_PAIRS) {
+  seen.add(m.pairSlug);
+  allPairs.push({ slug: m.pairSlug, title: m.headline, subtitle: m.verdict });
+}
+
+for (let i = 0; i < coreSix.length; i += 1) {
+  for (let j = i + 1; j < coreSix.length; j += 1) {
+    const sorted = [coreSix[i], coreSix[j]].sort((a, b) => a.issuerCode.localeCompare(b.issuerCode));
+    const slug = `${sorted[0].issuerCode}-vs-${sorted[1].issuerCode}`;
+    if (!seen.has(slug)) {
+      seen.add(slug);
+      allPairs.push({
+        slug,
+        title: `${sorted[0].entityTitle} vs ${sorted[1].entityTitle}`,
+        subtitle: `对比月付 ¥${sorted[0].starterMonthlyRmb} vs ¥${sorted[1].starterMonthlyRmb} · 晚高峰 ${sorted[0].peakLatencyMs}ms vs ${sorted[1].peakLatencyMs}ms`,
+      });
+    }
+  }
+}
+---
+
+<BriefingLayout
+  title="2027热门机场双边对比研报总览：神行加速、大佬云与Core-A两两对决 | 机场试飞"
+  description="2027年18组热门IEPL/IPLC机场双边深度对比索引：涵盖神行加速vs大佬云、环球梯vs云界线、极连云vs光速云、闪电鼠vs榴莲云等8维参数对账与优惠码对比。"
+  activeChannel="matchup"
+  canonicalPath="/matchup"
+>
+  <BriefingBreadcrumb items={[{ label: '双边对比' }]} />
+
+  <section data-brief="hero-lead">
+    <span data-brief="section-kicker">HEAD-TO-HEAD MATCHUPS · {allPairs.length} 组高价值对比</span>
+    <h1 data-brief="hero-title">2027 热门机构双边资费与架构对比研报总览</h1>
+    <p data-brief="hero-summary">
+      聚焦 Core-A 核心机构与高搜索意图品牌两两对决，提供 8 维参数对账单、晚高峰延迟实测与优惠码横向对照。
+    </p>
+  </section>
+
+  <section data-brief="section">
+    <div data-brief="featured-grid">
+      {allPairs.map((pair) => (
+        <article data-brief="card">
+          <h2 data-brief="card-title" style="font-size:1rem;">{pair.title}</h2>
+          <p style="font-size:0.83rem;color:var(--ink-secondary);">{pair.subtitle}</p>
+          <a href={`/matchup/${pair.slug}`} data-ui="btn-ghost" style="margin-top:auto;">
+            进入双边对比 →
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BriefingLayout>

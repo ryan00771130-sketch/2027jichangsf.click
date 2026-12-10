@@ -15,12 +15,12 @@ const { activeChannel = 'overview' } = Astro.props;
 
 const CHANNELS = [
   { key: 'overview', label: '研报总览', href: '/' },
-  { key: 'rank', label: '指数排行榜', href: '/index-rank/under-20-primary' },
-  { key: 'brief', label: '机构档案', href: '/brief/shenxing-jiasu' },
-  { key: 'combo', label: '主备组合方案', href: '/combo/office-dual-iepl' },
-  { key: 'matchup', label: '双边对比', href: '/matchup/shenxing-jiasu-vs-dalaoyun' },
+  { key: 'rank', label: '指数排行榜', href: '/index-rank' },
+  { key: 'brief', label: '机构档案', href: '/brief' },
+  { key: 'combo', label: '主备组合方案', href: '/combo' },
+  { key: 'matchup', label: '双边对比', href: '/matchup' },
   { key: 'voucher', label: '优惠券库', href: '/#ledger-board' },
-  { key: 'handbook', label: '全系统教程', href: '/handbook/windows-clash-verge-guide' },
+  { key: 'handbook', label: '全系统教程', href: '/handbook' },
 ] as const;
 
 const searchIndex = [
